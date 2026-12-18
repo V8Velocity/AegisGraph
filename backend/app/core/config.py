@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import List
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -29,6 +29,19 @@ class Settings(BaseSettings):
         "postgresql+asyncpg://aegisgraph:aegisgraph_dev_password@postgres:5432/aegisgraph"
     )
     redis_url: str = "redis://redis:6379/0"
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _normalize_async_database_url(cls, value: str) -> str:
+        """Auto-convert Render/Heroku `postgres://` or `postgresql://` URLs to asyncpg."""
+        if not isinstance(value, str):
+            return value
+        url = value.strip()
+        if url.startswith("postgres://"):
+            return "postgresql+asyncpg://" + url[len("postgres://") :]
+        if url.startswith("postgresql://"):
+            return "postgresql+asyncpg://" + url[len("postgresql://") :]
+        return url
 
     # Mandatory Banking Safety Guardrails
     allowed_targets: str = (
