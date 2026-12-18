@@ -1,0 +1,519 @@
+{
+  "fixture_version": "2.0",
+  "seed_domain": "aubank.in",
+  "description": "Deterministic synthetic passive OSINT replay fixture for AU Small Finance Bank (Phases 1 & 2 — zero external network calls).",
+  "hosts": [
+    {
+      "hostname": "aubank.in",
+      "discovery_sources": ["snapshot_replay", "ct_logs", "passive_dns", "http_tls"],
+      "ct_records": [
+        {
+          "cert_id": "1048291001",
+          "common_name": "www.aubank.in",
+          "issuer_name": "C=US, O=DigiCert Inc, CN=DigiCert Global G2 TLS RSA SHA256 2020 CA1",
+          "not_before": "2026-04-01T00:00:00+00:00",
+          "not_after": "2027-05-01T23:59:59+00:00",
+          "serial_number": "0a1b2c3d4e5f001",
+          "sans": ["aubank.in", "www.aubank.in", "netbanking.aubank.in"]
+        }
+      ],
+      "dns": {
+        "a_records": ["23.45.102.18"],
+        "aaaa_records": ["2600:1408:5400:19::172d:6612"],
+        "cname_records": ["aubank.in.edgekey.net"],
+        "ns_records": ["a1-12.akam.net", "a13-65.akam.net"],
+        "mx_records": ["aubank-in.mail.protection.outlook.com"],
+        "txt_records": [
+          "v=spf1 include:spf.protection.outlook.com ip4:203.112.144.0/24 -all",
+          "google-site-verification=au-bank-demo-verification-token"
+        ],
+        "dmarc_record": "v=DMARC1; p=reject; rua=mailto:dmarc@aubank.in",
+        "dns_provider": "Akamai Edge DNS",
+        "cloud_provider": "Akamai Edge",
+        "cdn_waf": "Akamai",
+        "asn": "AS20940 (Akamai International B.V.)"
+      },
+      "http_tls": {
+        "http_status": 200,
+        "final_url": "https://aubank.in/",
+        "page_title": "AU Small Finance Bank | Personal & Business Banking",
+        "server_header": "AkamaiGHost",
+        "x_powered_by": null,
+        "response_headers": {
+          "Server": "AkamaiGHost",
+          "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+          "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://aubank.in https://wchat.freshchat.com https://www.googletagmanager.com; connect-src 'self' https://api.aubank.in https://analytics-gw.aubank.in https://uat-api.aubank.in/v1/cards; frame-src 'self' https://partner-kyc.aubank.in"
+        },
+        "security_headers": {
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://aubank.in https://wchat.freshchat.com https://www.googletagmanager.com; connect-src 'self' https://api.aubank.in https://analytics-gw.aubank.in https://uat-api.aubank.in/v1/cards; frame-src 'self' https://partner-kyc.aubank.in",
+          "x-frame-options": "SAMEORIGIN",
+          "x-content-type-options": "nosniff"
+        },
+        "waf_cdn_detected": "Akamai",
+        "waf_evidence": ["Server: AkamaiGHost", "X-Akamai-Transformed: 9 - 0 pmb=mRUM,2"],
+        "favicon_hash": "-1492837461",
+        "tls_metadata": {
+          "subject_cn": "aubank.in",
+          "subject_org": "AU Small Finance Bank Limited",
+          "subject_ou": "Digital Banking Security",
+          "issuer_cn": "DigiCert Global G2 TLS RSA SHA256 2020 CA1",
+          "issuer_org": "DigiCert Inc",
+          "sans": ["aubank.in", "www.aubank.in", "netbanking.aubank.in"],
+          "not_before": "2026-04-01T00:00:00+00:00",
+          "not_after": "2027-05-01T23:59:59+00:00",
+          "days_to_expiry": 137,
+          "is_expired": false,
+          "tls_version": "TLSv1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "serial_number": "0a1b2c3d4e5f001",
+          "sha256_fingerprint": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+          "chain_verified": true
+        }
+      },
+      "web_forensics": {
+        "html_body": "<html><head><title>AU Small Finance Bank | Personal & Business Banking</title><script src=\"/static/js/jquery-3.5.1.min.js\"></script><script src=\"/static/js/app.a8f31c.min.js\"></script><script src=\"https://wchat.freshchat.com/js/widget.js\"></script><script src=\"https://www.googletagmanager.com/gtag/js?id=G-AUBANK01\"></script></head><body><h1>Welcome to AU Small Finance Bank</h1></body></html>",
+        "robots_txt": "User-agent: *\nAllow: /\nSitemap: https://aubank.in/sitemap.xml\n",
+        "js_bundles": [
+          {
+            "script_url": "https://aubank.in/static/js/app.a8f31c.min.js",
+            "content": "var n=function(){return fetch('/api/v2/leads/quick-apply',{method:'POST',headers:{'X-API-Key':'au-pub-lead-key'}})};function loadOffers(t){return fetch('https://uat-api.aubank.in/v1/cards/offers',{headers:{Authorization:'Bearer '+t}})};const gql=()=>fetch('https://api.aubank.in/graphql',{method:'POST',body:JSON.stringify({operationName:'GetCardOffers',query:'query GetCardOffers{offers{id}}'})});"
+          }
+        ]
+      }
+    },
+    {
+      "hostname": "netbanking.aubank.in",
+      "discovery_sources": ["snapshot_replay", "ct_logs", "passive_dns", "http_tls"],
+      "ct_records": [
+        {
+          "cert_id": "1048291002",
+          "common_name": "netbanking.aubank.in",
+          "issuer_name": "C=US, O=DigiCert Inc, CN=DigiCert Global G2 TLS RSA SHA256 2020 CA1",
+          "not_before": "2026-05-10T00:00:00+00:00",
+          "not_after": "2027-06-10T23:59:59+00:00",
+          "serial_number": "0a1b2c3d4e5f002",
+          "sans": ["netbanking.aubank.in", "aubank.in"]
+        }
+      ],
+      "dns": {
+        "a_records": ["203.112.144.20"],
+        "aaaa_records": [],
+        "cname_records": ["netbanking.aubank.in.akamaiedge.net"],
+        "ns_records": ["a1-12.akam.net"],
+        "mx_records": [],
+        "txt_records": [],
+        "dmarc_record": null,
+        "dns_provider": "Akamai Edge DNS",
+        "cloud_provider": "On-Prem / Bank DC",
+        "cdn_waf": "Akamai",
+        "asn": "AS134821 (AU Small Finance Bank DC)"
+      },
+      "http_tls": {
+        "http_status": 200,
+        "final_url": "https://netbanking.aubank.in/au0101/",
+        "page_title": "AU 0101 NetBanking Login",
+        "server_header": "AkamaiGHost",
+        "x_powered_by": null,
+        "response_headers": {
+          "Server": "AkamaiGHost",
+          "Content-Security-Policy": "default-src 'self'; script-src 'self' https://wchat.freshchat.com; connect-src 'self' https://api.aubank.in https://partner-kyc.aubank.in"
+        },
+        "security_headers": {
+          "strict-transport-security": "max-age=63072000; includeSubDomains",
+          "content-security-policy": "default-src 'self'; script-src 'self' https://wchat.freshchat.com; connect-src 'self' https://api.aubank.in https://partner-kyc.aubank.in",
+          "x-frame-options": "DENY",
+          "x-content-type-options": "nosniff"
+        },
+        "waf_cdn_detected": "Akamai",
+        "waf_evidence": ["Server: AkamaiGHost"],
+        "favicon_hash": "-1492837461",
+        "tls_metadata": {
+          "subject_cn": "netbanking.aubank.in",
+          "subject_org": "AU Small Finance Bank Limited",
+          "subject_ou": "Retail Internet Banking",
+          "issuer_cn": "DigiCert Global G2 TLS RSA SHA256 2020 CA1",
+          "issuer_org": "DigiCert Inc",
+          "sans": ["netbanking.aubank.in", "aubank.in"],
+          "not_before": "2026-05-10T00:00:00+00:00",
+          "not_after": "2027-06-10T23:59:59+00:00",
+          "days_to_expiry": 177,
+          "is_expired": false,
+          "tls_version": "TLSv1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "serial_number": "0a1b2c3d4e5f002",
+          "sha256_fingerprint": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
+          "chain_verified": true
+        }
+      },
+      "web_forensics": {
+        "html_body": "<html><head><title>AU 0101 NetBanking Login</title><script src=\"/assets/netbanking-core.min.js\"></script><script src=\"https://wchat.freshchat.com/js/widget.js\"></script></head><body><div>Sign in to AU 0101</div></body></html>",
+        "js_bundles": [
+          {
+            "script_url": "https://netbanking.aubank.in/assets/netbanking-core.min.js",
+            "content": "function keepAlive(){return fetch('/api/v1/session/keepalive',{credentials:'include'})}\nconst neftEndpoint='https://netbanking.aubank.in/services/NeftSettlement.asmx';\n"
+          }
+        ]
+      }
+    },
+    {
+      "hostname": "api.aubank.in",
+      "discovery_sources": ["snapshot_replay", "ct_logs", "passive_dns", "http_tls"],
+      "ct_records": [
+        {
+          "cert_id": "1048291003",
+          "common_name": "api.aubank.in",
+          "issuer_name": "C=US, O=Amazon, CN=Amazon RSA 2048 M02",
+          "not_before": "2026-07-01T00:00:00+00:00",
+          "not_after": "2027-07-31T23:59:59+00:00",
+          "serial_number": "0a1b2c3d4e5f003",
+          "sans": ["api.aubank.in", "aubank.in"]
+        }
+      ],
+      "dns": {
+        "a_records": ["13.234.88.45"],
+        "aaaa_records": [],
+        "cname_records": ["d2au987api.cloudfront.net"],
+        "ns_records": [],
+        "mx_records": [],
+        "txt_records": [],
+        "dmarc_record": null,
+        "dns_provider": "AWS Route 53",
+        "cloud_provider": "AWS",
+        "cdn_waf": "AWS CloudFront",
+        "asn": "AS16509 (Amazon.com, Inc.)"
+      },
+      "http_tls": {
+        "http_status": 401,
+        "final_url": "https://api.aubank.in/",
+        "page_title": null,
+        "server_header": "CloudFront",
+        "x_powered_by": null,
+        "response_headers": {
+          "Server": "CloudFront",
+          "X-Amz-Cf-Id": "K9x2a8fAUAPI=="
+        },
+        "security_headers": {
+          "strict-transport-security": "max-age=31536000",
+          "x-content-type-options": "nosniff"
+        },
+        "waf_cdn_detected": "AWS CloudFront",
+        "waf_evidence": ["X-Amz-Cf-Id: K9x2a8fAUAPI=="],
+        "favicon_hash": null,
+        "tls_metadata": {
+          "subject_cn": "api.aubank.in",
+          "subject_org": "AU Small Finance Bank Limited",
+          "subject_ou": "API Gateway",
+          "issuer_cn": "Amazon RSA 2048 M02",
+          "issuer_org": "Amazon",
+          "sans": ["api.aubank.in", "aubank.in"],
+          "not_before": "2026-07-01T00:00:00+00:00",
+          "not_after": "2027-07-31T23:59:59+00:00",
+          "days_to_expiry": 228,
+          "is_expired": false,
+          "tls_version": "TLSv1.3",
+          "cipher_suite": "TLS_AES_128_GCM_SHA256",
+          "serial_number": "0a1b2c3d4e5f003",
+          "sha256_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "chain_verified": true
+        }
+      },
+      "web_forensics": {
+        "openapi_specs": {
+          "/openapi.json": {
+            "openapi": "3.0.3",
+            "info": {
+              "title": "AU Bank Open Banking Gateway",
+              "version": "1.0.0"
+            },
+            "servers": [{"url": "https://api.aubank.in"}],
+            "components": {
+              "securitySchemes": {
+                "BearerAuth": {"type": "http", "scheme": "bearer"}
+              }
+            },
+            "paths": {
+              "/v1/branches": {"get": {"summary": "List AU Bank branches", "security": []}},
+              "/v1/accounts/balance": {"get": {"summary": "Fetch account balance"}}
+            }
+          }
+        },
+        "graphql_introspection": {
+          "endpoint_url": "https://api.aubank.in/graphql",
+          "introspection_enabled": true,
+          "auth_mechanism": "OAuth2/Bearer",
+          "is_documented": false,
+          "sample_types": ["CardOffer", "CustomerProfile", "Branch"]
+        }
+      }
+    },
+    {
+      "hostname": "uat-cards.aubank.in",
+      "discovery_sources": ["snapshot_replay", "ct_logs", "passive_dns", "http_tls"],
+      "ct_records": [
+        {
+          "cert_id": "1048291004",
+          "common_name": "uat-cards.aubank.in",
+          "issuer_name": "C=US, O=Let's Encrypt, CN=R10",
+          "not_before": "2026-10-04T00:00:00+00:00",
+          "not_after": "2027-01-02T23:59:59+00:00",
+          "serial_number": "0a1b2c3d4e5f004",
+          "sans": ["uat-cards.aubank.in", "cards-staging.aubank.in"]
+        }
+      ],
+      "dns": {
+        "a_records": ["13.126.44.91"],
+        "aaaa_records": [],
+        "cname_records": ["ec2-13-126-44-91.ap-south-1.compute.amazonaws.com"],
+        "ns_records": [],
+        "mx_records": [],
+        "txt_records": [],
+        "dmarc_record": null,
+        "dns_provider": "AWS Route 53",
+        "cloud_provider": "AWS",
+        "cdn_waf": null,
+        "asn": "AS16509 (Amazon.com, Inc.)"
+      },
+      "http_tls": {
+        "http_status": 200,
+        "final_url": "https://uat-cards.aubank.in/login",
+        "page_title": "AU Credit Cards UAT Portal - Sign In",
+        "server_header": "nginx/1.18.0 (Ubuntu)",
+        "x_powered_by": "Express",
+        "response_headers": {
+          "Server": "nginx/1.18.0 (Ubuntu)",
+          "X-Powered-By": "Express",
+          "X-Robots-Tag": "noindex, nofollow",
+          "X-Environment": "uat"
+        },
+        "security_headers": {},
+        "waf_cdn_detected": null,
+        "waf_evidence": [],
+        "favicon_hash": "-1492837461",
+        "tls_metadata": {
+          "subject_cn": "uat-cards.aubank.in",
+          "subject_org": null,
+          "subject_ou": null,
+          "issuer_cn": "R10",
+          "issuer_org": "Let's Encrypt",
+          "sans": ["uat-cards.aubank.in", "cards-staging.aubank.in"],
+          "not_before": "2026-10-04T00:00:00+00:00",
+          "not_after": "2027-01-02T23:59:59+00:00",
+          "days_to_expiry": 18,
+          "is_expired": false,
+          "tls_version": "TLSv1.2",
+          "cipher_suite": "ECDHE-RSA-AES256-GCM-SHA384",
+          "serial_number": "0a1b2c3d4e5f004",
+          "sha256_fingerprint": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+          "chain_verified": true
+        }
+      },
+      "web_forensics": {
+        "html_body": "<html><head><title>AU Credit Cards UAT Portal - Sign In</title><script src=\"/static/jquery-3.5.1.min.js\"></script></head><body><div class='banner'>UAT Environment — Do Not Use Real Credentials</div></body></html>",
+        "robots_txt": "User-agent: *\nDisallow: /\nDisallow: /api/v1/internal/card-debug\n"
+      }
+    },
+    {
+      "hostname": "legacy-partner-portal.aubank.in",
+      "discovery_sources": ["snapshot_replay", "ct_logs", "passive_dns", "http_tls"],
+      "ct_records": [
+        {
+          "cert_id": "1048291005",
+          "common_name": "legacy-partner-portal.aubank.in",
+          "issuer_name": "C=US, O=DigiCert Inc, CN=DigiCert Global G2 TLS RSA SHA256 2020 CA1",
+          "not_before": "2026-01-15T00:00:00+00:00",
+          "not_after": "2027-01-15T23:59:59+00:00",
+          "serial_number": "0a1b2c3d4e5f005",
+          "sans": ["legacy-partner-portal.aubank.in", "aubank.in"]
+        }
+      ],
+      "dns": {
+        "a_records": ["203.112.144.87"],
+        "aaaa_records": [],
+        "cname_records": [],
+        "ns_records": [],
+        "mx_records": [],
+        "txt_records": [],
+        "dmarc_record": null,
+        "dns_provider": "Akamai Edge DNS",
+        "cloud_provider": "On-Prem / Bank DC",
+        "cdn_waf": null,
+        "asn": "AS134821 (AU Small Finance Bank DC)"
+      },
+      "http_tls": {
+        "http_status": 200,
+        "final_url": "https://legacy-partner-portal.aubank.in/",
+        "page_title": "AU DSA & Corporate Partner Onboarding Portal",
+        "server_header": "Apache/2.4.52 (Ubuntu)",
+        "x_powered_by": "PHP/7.4.33",
+        "response_headers": {
+          "Server": "Apache/2.4.52 (Ubuntu)",
+          "X-Powered-By": "PHP/7.4.33",
+          "Set-Cookie": "PHPSESSID=demo987654; Path=/; HttpOnly"
+        },
+        "security_headers": {
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "waf_cdn_detected": null,
+        "waf_evidence": [],
+        "favicon_hash": "-1492837461",
+        "tls_metadata": {
+          "subject_cn": "legacy-partner-portal.aubank.in",
+          "subject_org": "AU Small Finance Bank Limited",
+          "subject_ou": "Partner Channels",
+          "issuer_cn": "DigiCert Global G2 TLS RSA SHA256 2020 CA1",
+          "issuer_org": "DigiCert Inc",
+          "sans": ["legacy-partner-portal.aubank.in", "aubank.in"],
+          "not_before": "2026-01-15T00:00:00+00:00",
+          "not_after": "2027-01-15T23:59:59+00:00",
+          "days_to_expiry": 31,
+          "is_expired": false,
+          "tls_version": "TLSv1.2",
+          "cipher_suite": "ECDHE-RSA-AES128-GCM-SHA256",
+          "serial_number": "0a1b2c3d4e5f005",
+          "sha256_fingerprint": "f5ca38f748a1d6eaf726b8a42fb575c3c71f1864a8143301782de13da2d9202b",
+          "chain_verified": true
+        }
+      },
+      "web_forensics": {
+        "robots_txt": "User-agent: *\nDisallow: /partner/v1/dsa-onboarding\n",
+        "js_bundles": [
+          {
+            "script_url": "https://legacy-partner-portal.aubank.in/js/partner.js",
+            "content": "const soapWsdl = 'https://legacy-partner-portal.aubank.in/soap/PartnerKyc.wsdl';\nfetch('/partner/v1/dsa-onboarding', {headers: {Authorization: 'Basic cGFydG5lcjp0ZXN0'}});\n"
+          }
+        ]
+      }
+    },
+    {
+      "hostname": "au-statements-staging.aubank.in",
+      "discovery_sources": ["snapshot_replay", "ct_logs", "passive_dns", "http_tls"],
+      "ct_records": [
+        {
+          "cert_id": "1048291006",
+          "common_name": "au-statements-staging.aubank.in",
+          "issuer_name": "C=US, O=Amazon, CN=Amazon RSA 2048 M02",
+          "not_before": "2026-08-01T00:00:00+00:00",
+          "not_after": "2027-08-01T23:59:59+00:00",
+          "serial_number": "0a1b2c3d4e5f006",
+          "sans": ["au-statements-staging.aubank.in"]
+        }
+      ],
+      "dns": {
+        "a_records": ["52.219.156.42"],
+        "aaaa_records": [],
+        "cname_records": ["au-statements-staging.s3.ap-south-1.amazonaws.com"],
+        "ns_records": [],
+        "mx_records": [],
+        "txt_records": [],
+        "dmarc_record": null,
+        "dns_provider": "AWS Route 53",
+        "cloud_provider": "AWS",
+        "cdn_waf": null,
+        "asn": "AS16509 (Amazon.com, Inc.)"
+      },
+      "http_tls": {
+        "http_status": 403,
+        "final_url": "https://au-statements-staging.aubank.in/",
+        "page_title": null,
+        "server_header": "AmazonS3",
+        "x_powered_by": null,
+        "response_headers": {
+          "Server": "AmazonS3"
+        },
+        "security_headers": {},
+        "waf_cdn_detected": null,
+        "waf_evidence": [],
+        "favicon_hash": null,
+        "tls_metadata": {
+          "subject_cn": "*.s3.ap-south-1.amazonaws.com",
+          "subject_org": null,
+          "subject_ou": null,
+          "issuer_cn": "Amazon RSA 2048 M02",
+          "issuer_org": "Amazon",
+          "sans": ["*.s3.ap-south-1.amazonaws.com", "au-statements-staging.aubank.in"],
+          "not_before": "2026-08-01T00:00:00+00:00",
+          "not_after": "2027-08-01T23:59:59+00:00",
+          "days_to_expiry": 229,
+          "is_expired": false,
+          "tls_version": "TLSv1.3",
+          "cipher_suite": "TLS_AES_128_GCM_SHA256",
+          "serial_number": "0a1b2c3d4e5f006",
+          "sha256_fingerprint": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+          "chain_verified": true
+        }
+      }
+    },
+    {
+      "hostname": "offers-promo.aubank.in",
+      "discovery_sources": ["snapshot_replay", "ct_logs", "passive_dns", "http_tls"],
+      "ct_records": [
+        {
+          "cert_id": "1048291007",
+          "common_name": "offers-promo.aubank.in",
+          "issuer_name": "C=US, O=Google Trust Services, CN=WE1",
+          "not_before": "2026-09-10T00:00:00+00:00",
+          "not_after": "2027-01-25T23:59:59+00:00",
+          "serial_number": "0a1b2c3d4e5f007",
+          "sans": ["offers-promo.aubank.in", "aubank.in"]
+        }
+      ],
+      "dns": {
+        "a_records": ["104.21.48.112"],
+        "aaaa_records": [],
+        "cname_records": ["offers-promo.aubank.in.cdn.cloudflare.net"],
+        "ns_records": [],
+        "mx_records": [],
+        "txt_records": [],
+        "dmarc_record": null,
+        "dns_provider": "Cloudflare DNS",
+        "cloud_provider": "Cloudflare Pages",
+        "cdn_waf": "Cloudflare",
+        "asn": "AS13335 (Cloudflare, Inc.)"
+      },
+      "http_tls": {
+        "http_status": 200,
+        "final_url": "https://offers-promo.aubank.in/",
+        "page_title": "AU Bank Festive Cashback & Card Offers Portal",
+        "server_header": "cloudflare",
+        "x_powered_by": null,
+        "response_headers": {
+          "Server": "cloudflare",
+          "CF-Ray": "8f12c9a0b31e-BOM"
+        },
+        "security_headers": {
+          "strict-transport-security": "max-age=15552000"
+        },
+        "waf_cdn_detected": "Cloudflare",
+        "waf_evidence": ["CF-Ray: 8f12c9a0b31e-BOM", "Server: cloudflare"],
+        "favicon_hash": "-1492837461",
+        "tls_metadata": {
+          "subject_cn": "offers-promo.aubank.in",
+          "subject_org": null,
+          "subject_ou": null,
+          "issuer_cn": "WE1",
+          "issuer_org": "Google Trust Services",
+          "sans": ["offers-promo.aubank.in", "aubank.in"],
+          "not_before": "2026-09-10T00:00:00+00:00",
+          "not_after": "2027-01-25T23:59:59+00:00",
+          "days_to_expiry": 41,
+          "is_expired": false,
+          "tls_version": "TLSv1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "serial_number": "0a1b2c3d4e5f007",
+          "sha256_fingerprint": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+          "chain_verified": true
+        }
+      },
+      "web_forensics": {
+        "html_body": "<html><head><title>AU Bank Festive Cashback & Card Offers Portal</title><script src=\"https://checkout.razorpay.com/v1/checkout.js\"></script></head><body><h1>Festive Offers</h1></body></html>",
+        "js_bundles": [
+          {
+            "script_url": "https://offers-promo.aubank.in/static/offers.min.js",
+            "content": "function claimCashback(id){return fetch('/api/v1/offers/redeem',{method:'POST',headers:{'X-API-Key':'promo-public'}});}"
+          }
+        ]
+      }
+    }
+  ]
+}

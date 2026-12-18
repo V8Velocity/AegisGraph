@@ -1,0 +1,209 @@
+{
+  "catalog_version": "1.0",
+  "description": "Offline Threat Intelligence fallback (NVD CVSS + FIRST EPSS + CISA KEV) for deterministic snapshot_replay demos and NVD rate-limit resiliency.",
+  "cisa_kev_cves": [
+    "CVE-2023-44487",
+    "CVE-2024-4577"
+  ],
+  "naive_banner_noise_by_cpe": {
+    "cpe:2.3:a:f5:nginx:1.18.0:*:*:*:*:*:*:*": {
+      "raw_keyword_matches": 22,
+      "after_cpe_norm_matches": 13
+    },
+    "cpe:2.3:a:f5:nginx:1.20.1:*:*:*:*:*:*:*": {
+      "raw_keyword_matches": 18,
+      "after_cpe_norm_matches": 10
+    },
+    "cpe:2.3:a:apache:http_server:2.4.52:*:*:*:*:*:*:*": {
+      "raw_keyword_matches": 28,
+      "after_cpe_norm_matches": 16
+    },
+    "cpe:2.3:a:php:php:7.4.33:*:*:*:*:*:*:*": {
+      "raw_keyword_matches": 24,
+      "after_cpe_norm_matches": 14
+    },
+    "cpe:2.3:a:jquery:jquery:3.5.1:*:*:*:*:*:*:*": {
+      "raw_keyword_matches": 8,
+      "after_cpe_norm_matches": 5
+    },
+    "cpe:2.3:a:expressjs:express:*:*:*:*:*:*:*:*": {
+      "raw_keyword_matches": 6,
+      "after_cpe_norm_matches": 4
+    }
+  },
+  "cves_by_cpe": {
+    "cpe:2.3:a:f5:nginx:1.18.0:*:*:*:*:*:*:*": [
+      {
+        "cve_id": "CVE-2023-44487",
+        "cvss_score": 7.5,
+        "cvss_severity": "HIGH",
+        "epss_score": 0.9412,
+        "epss_percentile": 0.9985,
+        "is_cisa_kev": true,
+        "attack_vector": "NETWORK",
+        "waf_mitigable": true,
+        "os_backport_applicable": false,
+        "raw_description": "The HTTP/2 protocol allows a denial of service (server resource consumption) because request cancellation can reset many streams quickly (HTTP/2 Rapid Reset Attack)."
+      },
+      {
+        "cve_id": "CVE-2021-23017",
+        "cvss_score": 7.7,
+        "cvss_severity": "HIGH",
+        "epss_score": 0.724,
+        "epss_percentile": 0.984,
+        "is_cisa_kev": false,
+        "attack_vector": "NETWORK",
+        "waf_mitigable": false,
+        "os_backport_applicable": true,
+        "requires_specific_module": "ngx_http_resolver (resolver directive in nginx.conf)",
+        "raw_description": "A security issue in nginx resolver was identified whereby an attacker forging UDP packets from the DNS server could cause 1-byte memory overwrite when the resolver directive is configured. Patched via OS-vendor backport in Ubuntu/Debian 1.18.0 packages (USN-4968-1)."
+      },
+      {
+        "cve_id": "CVE-2022-41741",
+        "cvss_score": 7.8,
+        "cvss_severity": "HIGH",
+        "epss_score": 0.038,
+        "epss_percentile": 0.71,
+        "is_cisa_kev": false,
+        "attack_vector": "LOCAL",
+        "waf_mitigable": false,
+        "os_backport_applicable": true,
+        "requires_specific_module": "ngx_http_mp4_module",
+        "raw_description": "NGINX Open Source before 1.23.2 has a vulnerability in the ngx_http_mp4_module allowing a local attacker to trigger memory corruption via a specially crafted MP4 file."
+      },
+      {
+        "cve_id": "CVE-2021-3618",
+        "cvss_score": 5.9,
+        "cvss_severity": "MEDIUM",
+        "epss_score": 0.011,
+        "epss_percentile": 0.45,
+        "is_cisa_kev": false,
+        "attack_vector": "NETWORK",
+        "waf_mitigable": true,
+        "os_backport_applicable": true,
+        "requires_specific_module": "mail proxy SMTP/IMAP/POP3",
+        "raw_description": "ALPACA cross-protocol TLS attack affecting nginx mail proxy modules when shared certificates are used across SMTP/IMAP and HTTPS."
+      }
+    ],
+    "cpe:2.3:a:apache:http_server:2.4.52:*:*:*:*:*:*:*": [
+      {
+        "cve_id": "CVE-2023-25690",
+        "cvss_score": 9.8,
+        "cvss_severity": "CRITICAL",
+        "epss_score": 0.892,
+        "epss_percentile": 0.995,
+        "is_cisa_kev": false,
+        "attack_vector": "NETWORK",
+        "waf_mitigable": true,
+        "os_backport_applicable": false,
+        "requires_specific_module": "mod_proxy with RewriteRule",
+        "raw_description": "Some mod_proxy configurations on Apache HTTP Server 2.4.0 through 2.4.55 allow an HTTP Request Smuggling attack when RewriteRule or ProxyPassMatch matches user-supplied URL parts."
+      },
+      {
+        "cve_id": "CVE-2022-22720",
+        "cvss_score": 9.8,
+        "cvss_severity": "CRITICAL",
+        "epss_score": 0.684,
+        "epss_percentile": 0.979,
+        "is_cisa_kev": false,
+        "attack_vector": "NETWORK",
+        "waf_mitigable": true,
+        "os_backport_applicable": true,
+        "raw_description": "Apache HTTP Server 2.4.52 and earlier fails to close inbound connections when errors occur reading the request body, permitting HTTP request smuggling. Backported in Ubuntu 22.04 package 2.4.52-1ubuntu4 (USN-5337-1)."
+      },
+      {
+        "cve_id": "CVE-2022-31813",
+        "cvss_score": 9.8,
+        "cvss_severity": "CRITICAL",
+        "epss_score": 0.451,
+        "epss_percentile": 0.952,
+        "is_cisa_kev": false,
+        "attack_vector": "NETWORK",
+        "waf_mitigable": true,
+        "os_backport_applicable": true,
+        "raw_description": "Apache HTTP Server 2.4.53 and earlier may not send X-Forwarded-* headers to origin servers based on client-side Connection header hop-by-hop mechanism. Backported in Ubuntu/Debian security updates."
+      },
+      {
+        "cve_id": "CVE-2022-23943",
+        "cvss_score": 9.8,
+        "cvss_severity": "CRITICAL",
+        "epss_score": 0.042,
+        "epss_percentile": 0.73,
+        "is_cisa_kev": false,
+        "attack_vector": "NETWORK",
+        "waf_mitigable": false,
+        "os_backport_applicable": true,
+        "requires_specific_module": "mod_sed",
+        "raw_description": "Out-of-bounds write in mod_sed of Apache HTTP Server 2.4.52 and earlier allows an attacker to overwrite heap memory with very large input."
+      }
+    ],
+    "cpe:2.3:a:php:php:7.4.33:*:*:*:*:*:*:*": [
+      {
+        "cve_id": "CVE-2023-3824",
+        "cvss_score": 9.8,
+        "cvss_severity": "CRITICAL",
+        "epss_score": 0.642,
+        "epss_percentile": 0.975,
+        "is_cisa_kev": false,
+        "attack_vector": "NETWORK",
+        "waf_mitigable": false,
+        "os_backport_applicable": false,
+        "raw_description": "In End-of-Life PHP 7.4.x (no upstream patches since Nov 2022), loading a phar file without sufficient length validation causes a stack buffer overflow leading to memory corruption or remote code execution."
+      },
+      {
+        "cve_id": "CVE-2024-4577",
+        "cvss_score": 9.8,
+        "cvss_severity": "CRITICAL",
+        "epss_score": 0.971,
+        "epss_percentile": 0.9994,
+        "is_cisa_kev": true,
+        "attack_vector": "NETWORK",
+        "waf_mitigable": true,
+        "os_backport_applicable": false,
+        "affected_os": "Windows",
+        "raw_description": "In PHP CGI on Windows systems using Best-Fit character encoding conversion, argument injection allows unauthenticated remote code execution. Only affects PHP-CGI deployments on Microsoft Windows."
+      },
+      {
+        "cve_id": "CVE-2023-3247",
+        "cvss_score": 5.3,
+        "cvss_severity": "MEDIUM",
+        "epss_score": 0.019,
+        "epss_percentile": 0.57,
+        "is_cisa_kev": false,
+        "attack_vector": "NETWORK",
+        "waf_mitigable": false,
+        "os_backport_applicable": false,
+        "requires_specific_module": "SoapClient",
+        "raw_description": "In PHP SoapClient HTTP digest authentication, missing error checks on random bytes generation can expose up to 31 bytes of uninitialized memory."
+      }
+    ],
+    "cpe:2.3:a:jquery:jquery:3.5.1:*:*:*:*:*:*:*": [
+      {
+        "cve_id": "CVE-2020-11022",
+        "cvss_score": 6.1,
+        "cvss_severity": "MEDIUM",
+        "epss_score": 0.142,
+        "epss_percentile": 0.84,
+        "is_cisa_kev": false,
+        "attack_vector": "NETWORK",
+        "waf_mitigable": true,
+        "os_backport_applicable": false,
+        "raw_description": "Passing untrusted HTML from untrusted sources to jQuery DOM manipulation methods may execute untrusted JavaScript (DOM XSS) when Content-Security-Policy and WAF protections are absent."
+      }
+    ],
+    "cpe:2.3:a:expressjs:express:*:*:*:*:*:*:*:*": [
+      {
+        "cve_id": "CVE-2024-29041",
+        "cvss_score": 6.1,
+        "cvss_severity": "MEDIUM",
+        "epss_score": 0.032,
+        "epss_percentile": 0.65,
+        "is_cisa_kev": false,
+        "attack_vector": "NETWORK",
+        "waf_mitigable": true,
+        "os_backport_applicable": false,
+        "raw_description": "Versions of Express.js prior to 4.19.2 allow an open redirect when malformed URLs are passed to res.location() or res.redirect(). Banner X-Powered-By does not disclose exact Express version."
+      }
+    ]
+  }
+}

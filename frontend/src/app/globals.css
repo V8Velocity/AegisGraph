@@ -1,0 +1,143 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-jakarta: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+    --font-inter: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-jetbrains: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: #ffffff;
+    color: #0a1628;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: var(--font-inter), Inter, system-ui, sans-serif;
+    background-color: #ffffff;
+    color: #0a1628;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-jakarta), "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+    letter-spacing: -0.025em;
+  }
+
+  button,
+  a,
+  select,
+  input {
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  select:focus-visible,
+  input:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid #0038a8;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.band-cobalt {
+  background-color: #002884;
+  background-image: linear-gradient(155deg, #0038a8 0%, #002884 55%, #001a5c 100%);
+  color: #ffffff;
+}
+
+.band-cobalt-deep {
+  background-color: #001c58;
+  background-image: linear-gradient(160deg, #071b4e 0%, #00287d 52%, #001c58 100%);
+  color: #ffffff;
+}
+
+.cobalt-constellation {
+  background-color: #002884;
+  background-image:
+    radial-gradient(rgba(214, 228, 255, 0.16) 1px, transparent 1px),
+    linear-gradient(155deg, #003099 0%, #00267d 52%, #001a5c 100%);
+  background-size: 24px 24px, 100% 100%;
+}
+
+.hairline-light {
+  border-color: rgba(10, 22, 40, 0.1);
+}
+
+.hairline-cobalt {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* Standardized Material 3 / Apple-minimal interactive utility classes */
+.ui-row-interactive {
+  transition: background-color 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.ui-row-interactive:hover {
+  background-color: rgba(247, 249, 252, 0.85);
+}
+
+@keyframes coralPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 77, 46, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(255, 77, 46, 0);
+  }
+}
+
+.breach-pulse {
+  animation: coralPulse 1.8s ease-in-out infinite;
+}
+
+.cobalt-graph-canvas {
+  background-color: #031338;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(0, 56, 168, 0.3), transparent 45%),
+    radial-gradient(circle at 82% 78%, rgba(29, 78, 216, 0.2), transparent 48%),
+    radial-gradient(rgba(184, 204, 240, 0.2) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+}
+
+.react-flow__edge.breach-edge path.react-flow__edge-path {
+  filter: drop-shadow(0 0 6px rgba(255, 77, 46, 0.78));
+}
+
+.react-flow__controls {
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 9999px !important;
+  overflow: hidden;
+  background: rgba(7, 27, 78, 0.88) !important;
+  backdrop-filter: blur(8px);
+  box-shadow: none !important;
+}
+
+.react-flow__controls-button {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+  fill: #ffffff !important;
+}
+
+.react-flow__controls-button:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+
+.react-flow__attribution {
+  display: none !important;
+}

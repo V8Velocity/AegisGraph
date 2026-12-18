@@ -1,0 +1,87 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: aegisgraph-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-aegisgraph}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aegisgraph_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-aegisgraph}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - aegisgraph_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-aegisgraph} -d ${POSTGRES_DB:-aegisgraph}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: aegisgraph-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - aegisgraph_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: aegisgraph-backend
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://aegisgraph:aegisgraph_dev_password@postgres:5432/aegisgraph}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      ALLOWED_TARGETS: ${ALLOWED_TARGETS:-demo-bank.sandbox.local,*.demo-bank.sandbox.local,aubank.in,*.aubank.in,aubank.co.in,*.aubank.co.in,example.com,*.example.com}
+      ENFORCE_GLOBAL_ALLOWLIST: ${ENFORCE_GLOBAL_ALLOWLIST:-true}
+      BLOCK_PRIVATE_IPS: ${BLOCK_PRIVATE_IPS:-true}
+      DEFAULT_SCAN_MODE: ${DEFAULT_SCAN_MODE:-snapshot_replay}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+    container_name: aegisgraph-frontend
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+      HOSTNAME: "0.0.0.0"
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  aegisgraph_pgdata:
+  aegisgraph_redisdata:
