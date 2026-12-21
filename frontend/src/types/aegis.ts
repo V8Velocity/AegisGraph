@@ -355,3 +355,189 @@ export interface DriftTimelineResponse {
   counts_by_severity: Record<string, number>;
   items: DriftEventItem[];
 }
+
+export type ThreatIntelVerificationStatus =
+  | "UNCORROBORATED_LEAD"
+  | "ANALYST_CONFIRMED"
+  | "DISMISSED";
+
+export interface ThreatIntelLeadItem {
+  id: string;
+  org_id: string;
+  asset_id: string | null;
+  asset_hostname: string | null;
+  vendor_id: string | null;
+  vendor_name: string | null;
+  vendor_domain: string | null;
+  category: string;
+  indicator_value: string;
+  title: string;
+  severity: string;
+  verification_status: ThreatIntelVerificationStatus;
+  source_name: string;
+  source_reliability: string;
+  observed_at: string;
+  confidence_score: number;
+  safe_excerpt: string;
+  evidence_json: Record<string, unknown>;
+  recommended_action: string;
+  analyst_rationale: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ThreatIntelListResponse {
+  total: number;
+  uncorroborated_count: number;
+  confirmed_count: number;
+  dismissed_count: number;
+  counts_by_category: Record<string, number>;
+  counts_by_severity: Record<string, number>;
+  items: ThreatIntelLeadItem[];
+}
+
+export interface OSSComponentItem {
+  id: string;
+  org_id: string;
+  asset_id: string;
+  asset_hostname: string | null;
+  asset_environment: string | null;
+  package_name: string;
+  version: string | null;
+  ecosystem: string;
+  license_type: string;
+  license_risk: string;
+  is_outdated: boolean;
+  is_malicious_flagged: boolean;
+  linked_cves_json: string[];
+  evidence_json: Record<string, unknown>;
+  first_seen: string;
+  last_seen: string;
+}
+
+export interface OSSComponentListResponse {
+  total: number;
+  outdated_count: number;
+  high_license_risk_count: number;
+  malicious_flagged_count: number;
+  counts_by_license_risk: Record<string, number>;
+  counts_by_ecosystem: Record<string, number>;
+  items: OSSComponentItem[];
+}
+
+export type AegisRole = "SECURITY_ADMIN" | "SOC_ANALYST" | "CISO_VIEWER";
+
+export type FindingType =
+  | "CVE"
+  | "SUPPLY_CHAIN"
+  | "SHADOW_ASSET"
+  | "DRIFT"
+  | "THREAT_LEAD";
+
+export type OwnerTeam = "AppSec" | "Cloud Infra" | "Vendor Risk / TPRM" | "SOC L2";
+
+export type TicketStatus = "OPEN" | "IN_PROGRESS" | "MITIGATED" | "ACCEPTED_RISK";
+
+export interface BenchmarkMetricPair {
+  metric_key: string;
+  label: string;
+  unit: string;
+  baseline_value: number;
+  aegisgraph_value: number;
+  delta: number;
+  higher_is_better: boolean;
+  explanation: string;
+}
+
+export interface BenchmarkCategoryReport {
+  category_id: string;
+  title: string;
+  summary: string;
+  metrics: BenchmarkMetricPair[];
+  details: Record<string, unknown>;
+}
+
+export interface EvaluationBenchmarkResponse {
+  org_id: string;
+  org_name: string;
+  evaluated_at: string;
+  dataset_version: string;
+  dataset_summary: Record<string, number>;
+  headline_comparison: {
+    cve_false_positive_rate_baseline_pct: number;
+    cve_false_positive_rate_aegis_pct: number;
+    cve_precision_baseline_pct: number;
+    cve_precision_aegis_pct: number;
+    env_f1_baseline_pct: number;
+    env_f1_aegis_pct: number;
+    shadow_recall_baseline_pct: number;
+    shadow_recall_aegis_pct: number;
+    evidence_coverage_aegis_pct: number;
+  };
+  categories: BenchmarkCategoryReport[];
+  confidence_calibration: {
+    buckets: Array<{
+      bucket: string;
+      sample_count: number;
+      accuracy_pct: number | null;
+    }>;
+    overall_accuracy_pct: number;
+  };
+  live_operational_telemetry: {
+    total_records_audited: number;
+    evidence_coverage_pct: number;
+    high_risk_context_linked_pct: number;
+    drift_alert_latency_ms: number;
+    graph_edges_active: number;
+  };
+}
+
+export interface RemediationTicketItem {
+  id: string;
+  org_id: string;
+  finding_type: FindingType;
+  finding_id: string;
+  title: string;
+  severity: string;
+  owner_team: OwnerTeam;
+  status: TicketStatus;
+  sla_due_at: string;
+  external_ref: string;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RemediationTicketListResponse {
+  total: number;
+  counts_by_status: Record<string, number>;
+  counts_by_team: Record<string, number>;
+  items: RemediationTicketItem[];
+}
+
+export interface ITSMPreviewResponse {
+  target_system: string;
+  simulated_endpoint: string;
+  http_method: string;
+  headers: Record<string, string>;
+  payload: Record<string, unknown>;
+  generated_at: string;
+}
+
+export interface AuditLogItem {
+  id: string;
+  org_id: string | null;
+  actor_role: AegisRole;
+  action_type: string;
+  target: string;
+  details_json: Record<string, unknown>;
+  timestamp: string;
+}
+
+export interface AuditLogListResponse {
+  total: number;
+  counts_by_role: Record<string, number>;
+  counts_by_action: Record<string, number>;
+  items: AuditLogItem[];
+}

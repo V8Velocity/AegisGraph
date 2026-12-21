@@ -219,10 +219,10 @@ export default function ExecutiveOverviewPage() {
       {/* =================================================================== */}
       <div className="border-b border-[rgba(10,22,40,0.08)] bg-white">
         <div className="mx-auto max-w-[1360px] px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-center">
+          <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
             {/* Left: Compact Heading + Org / Data Source / Timestamp */}
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-display text-xl font-semibold tracking-[-0.025em] text-[#0A1628] sm:text-2xl">
                   Security Overview
                 </h1>
@@ -244,31 +244,33 @@ export default function ExecutiveOverviewPage() {
               </div>
 
               <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#3B4C66]">
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#0A1628]">
-                  <Globe className="h-3.5 w-3.5 text-[#0038A8]" />
-                  {selectedOrg ? selectedOrg.name : "No organization selected"}
+                <span className="inline-flex min-w-0 flex-wrap items-center gap-1.5 font-medium text-[#0A1628]">
+                  <Globe className="h-3.5 w-3.5 shrink-0 text-[#0038A8]" />
+                  <span className="break-words">
+                    {selectedOrg ? selectedOrg.name : "No organization selected"}
+                  </span>
                   {selectedOrg?.primary_domains?.[0] && (
-                    <span className="font-mono text-[11px] font-normal text-[#3B4C66]">
+                    <span className="break-all font-mono text-[11px] font-normal text-[#3B4C66]">
                       ({selectedOrg.primary_domains[0]})
                     </span>
                   )}
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-mono text-[11px]">
-                  <Clock className="h-3.5 w-3.5 text-[#3B4C66]" />
+                  <Clock className="h-3.5 w-3.5 shrink-0 text-[#3B4C66]" />
                   Last Updated: {lastUpdatedLabel}
                 </span>
               </div>
             </div>
 
-            {/* Right: Standardized 36px Workspace Action Controls */}
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Right: Responsive Workspace Action Controls (full-width on mobile, inline on sm+) */}
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
               <select
                 id="org-select"
                 aria-label="Select authorized organization"
                 value={selectedOrg?.id || ""}
                 onChange={(e) => selectOrgId(e.target.value)}
                 disabled={organizations.length === 0}
-                className="h-9 max-w-[260px] rounded-full border border-[rgba(10,22,40,0.14)] bg-[#F7F9FC] px-3.5 text-xs font-medium text-[#0A1628] transition-colors duration-200 focus:border-[#0038A8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0038A8]/15"
+                className="h-10 w-full rounded-full border border-[rgba(10,22,40,0.14)] bg-[#F7F9FC] px-3.5 text-xs font-medium text-[#0A1628] transition-colors duration-200 focus:border-[#0038A8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0038A8]/15 sm:h-9 sm:w-auto sm:max-w-[240px]"
               >
                 {organizations.length === 0 ? (
                   <option value="">No organizations</option>
@@ -286,7 +288,7 @@ export default function ExecutiveOverviewPage() {
                   e.preventDefault();
                   void scanCustomDomain(customDomain, "live_passive");
                 }}
-                className="hidden h-9 items-center gap-1 rounded-full border border-[rgba(10,22,40,0.12)] bg-[#F7F9FC] p-0.5 pl-3 transition-colors duration-200 focus-within:border-[#0038A8] focus-within:bg-white sm:flex"
+                className="flex h-10 w-full items-center gap-1 rounded-full border border-[rgba(10,22,40,0.12)] bg-[#F7F9FC] p-0.5 pl-3.5 transition-colors duration-200 focus-within:border-[#0038A8] focus-within:bg-white sm:h-9 sm:w-auto sm:pl-3"
               >
                 <input
                   type="text"
@@ -294,36 +296,38 @@ export default function ExecutiveOverviewPage() {
                   onChange={(e) => setCustomDomain(e.target.value)}
                   placeholder="example.com"
                   aria-label="Allowlisted live passive domain"
-                  className="w-28 bg-transparent font-mono text-xs text-[#0A1628] focus:outline-none"
+                  className="min-w-0 flex-1 bg-transparent font-mono text-xs text-[#0A1628] focus:outline-none sm:w-28 sm:flex-none"
                 />
                 <button
                   type="submit"
                   disabled={isScanning || !backendOnline}
-                  className="inline-flex h-8 items-center whitespace-nowrap rounded-full bg-white px-2.5 text-[11px] font-semibold text-[#0038A8] shadow-sm transition-all duration-200 hover:bg-[#0038A8] hover:text-white disabled:opacity-40"
+                  className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full bg-white px-3 text-[11px] font-semibold text-[#0038A8] shadow-sm transition-all duration-200 hover:bg-[#0038A8] hover:text-white disabled:opacity-40 sm:h-8 sm:px-2.5"
                 >
                   Live Scan
                 </button>
               </form>
 
-              <button
-                type="button"
-                disabled={isScanning || !backendOnline}
-                onClick={() => void loadAuBankDemo()}
-                className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0038A8] px-3.5 text-xs font-semibold text-white transition-all duration-200 hover:bg-[#002884] hover:shadow-sm active:scale-[0.98] disabled:opacity-50"
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                Load Banking Demo
-              </button>
+              <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
+                <button
+                  type="button"
+                  disabled={isScanning || !backendOnline}
+                  onClick={() => void loadAuBankDemo()}
+                  className="inline-flex h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#0038A8] px-3.5 text-xs font-semibold text-white transition-all duration-200 hover:bg-[#002884] hover:shadow-sm active:scale-[0.98] disabled:opacity-50 sm:h-9 sm:w-auto"
+                >
+                  <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                  Load Demo
+                </button>
 
-              <button
-                type="button"
-                disabled={isScanning || !backendOnline || !selectedOrg}
-                onClick={handleRerunDrift}
-                className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-3.5 text-xs font-medium text-[#0A1628] transition-all duration-200 hover:border-[#FF4D2E] hover:text-[#FF4D2E] active:scale-[0.98] disabled:opacity-40"
-              >
-                <GitBranch className="h-3.5 w-3.5" />
-                Day-2 Drift
-              </button>
+                <button
+                  type="button"
+                  disabled={isScanning || !backendOnline || !selectedOrg}
+                  onClick={handleRerunDrift}
+                  className="inline-flex h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-3.5 text-xs font-medium text-[#0A1628] transition-all duration-200 hover:border-[#FF4D2E] hover:text-[#FF4D2E] active:scale-[0.98] disabled:opacity-40 sm:h-9 sm:w-auto"
+                >
+                  <GitBranch className="h-3.5 w-3.5 shrink-0" />
+                  Day-2 Drift
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -359,7 +363,7 @@ export default function ExecutiveOverviewPage() {
             {/* =============================================================== */}
             <section aria-label="Executive KPI summary">
               {loading && !data ? (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-5">
                   {[1, 2, 3, 4, 5].map((k) => (
                     <div
                       key={k}
@@ -368,7 +372,7 @@ export default function ExecutiveOverviewPage() {
                   ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-5">
                   {[
                     {
                       label: "External Assets",
@@ -524,15 +528,15 @@ export default function ExecutiveOverviewPage() {
             {/* =============================================================== */}
             {/* 4 & 5. RISK DISTRIBUTION DONUT + HISTORICAL CHANGES CHART       */}
             {/* =============================================================== */}
-            <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className="lg:col-span-5">
+            <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+              <div className="min-w-0 lg:col-span-5">
                 <RiskDistributionDonut
                   tierCounts={data?.risks.tier_counts || null}
                   vulnCounts={vulnCounts}
                   loading={loading && !data}
                 />
               </div>
-              <div className="lg:col-span-7">
+              <div className="min-w-0 lg:col-span-7">
                 <HistoricalChangesChart
                   scans={scans}
                   dataSource={dataSource}
@@ -587,59 +591,78 @@ export default function ExecutiveOverviewPage() {
                     const confidenceRatio = isValidNumber(rawConf) ? rawConf / 100 : undefined;
 
                     return (
-                      <div key={risk.risk_id} className="px-5 py-3.5 transition-colors duration-200 hover:bg-[#F7F9FC]/70">
-                        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                      <div key={risk.risk_id} className="px-4 py-4 transition-colors duration-200 hover:bg-[#F7F9FC]/70 sm:px-5 sm:py-3.5">
+                        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                           <button
                             type="button"
                             aria-expanded={isOpen}
                             onClick={() => setExpandedRiskId(isOpen ? null : risk.risk_id)}
                             className="flex min-w-0 flex-1 items-start gap-3 text-left"
                           >
-                            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[rgba(10,22,40,0.12)] bg-white text-[#0A1628] transition-colors duration-200 hover:border-[#0038A8]">
+                            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[rgba(10,22,40,0.12)] bg-white text-[#0A1628] transition-colors duration-200 hover:border-[#0038A8] md:h-7 md:w-7">
                               {isOpen ? <Minus className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
                             </span>
                             <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="font-mono text-xs font-semibold text-[#0038A8] tabular-nums">
-                                  #{String(risk.rank).padStart(2, "0")}
-                                </span>
+                              {/* Top Line: Rank · Severity · Type · Mobile B-RISC Pill */}
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                                  <span className="font-mono text-xs font-semibold text-[#0038A8] tabular-nums">
+                                    #{String(risk.rank).padStart(2, "0")}
+                                  </span>
+                                  <span
+                                    className={`inline-flex h-5 items-center rounded-full px-2 font-mono text-[10px] font-semibold uppercase ${
+                                      isCritical
+                                        ? "bg-[#FFF1EE] text-[#D9381E]"
+                                        : "bg-[#0038A8]/10 text-[#0038A8]"
+                                    }`}
+                                  >
+                                    {risk.severity_tier}
+                                  </span>
+                                  <span className="inline-flex h-5 items-center rounded-full border border-[rgba(10,22,40,0.10)] bg-white px-2 font-mono text-[10px] uppercase text-[#3B4C66]">
+                                    {risk.risk_type.replace("_", " ")}
+                                  </span>
+                                </div>
+
                                 <span
-                                  className={`inline-flex h-5 items-center rounded-full px-2 font-mono text-[10px] font-semibold uppercase ${
-                                    isCritical
-                                      ? "bg-[#FFF1EE] text-[#D9381E]"
-                                      : "bg-[#0038A8]/10 text-[#0038A8]"
+                                  className={`font-mono text-xs font-bold tabular-nums md:hidden ${
+                                    isCritical ? "text-[#FF4D2E]" : "text-[#0038A8]"
                                   }`}
                                 >
-                                  {risk.severity_tier}
-                                </span>
-                                <span className="inline-flex h-5 items-center rounded-full border border-[rgba(10,22,40,0.10)] bg-white px-2 font-mono text-[10px] uppercase text-[#3B4C66]">
-                                  {risk.risk_type.replace("_", " ")}
-                                </span>
-                                <span className="truncate font-mono text-[11px] text-[#3B4C66]">
-                                  {risk.asset_hostname} · {risk.environment}
+                                  B-RISC {formatFixed(risk.brisc_score, 1)}
                                 </span>
                               </div>
-                              <p title={risk.title} className="mt-1 truncate text-sm font-semibold text-[#0A1628]">
+
+                              {/* Middle: Full Title & Hostname with safe wrapping */}
+                              <p
+                                title={risk.title}
+                                className="mt-1.5 break-words text-sm font-semibold leading-snug text-[#0A1628] md:mt-1 md:truncate"
+                              >
                                 {risk.title}
+                              </p>
+                              <p className="mt-0.5 break-all font-mono text-[11px] text-[#3B4C66] sm:break-words">
+                                {risk.asset_hostname} · {risk.environment}
                               </p>
                             </div>
                           </button>
 
-                          <div className="flex shrink-0 flex-wrap items-center gap-3 pl-0 sm:gap-4 sm:pl-10 lg:pl-0">
-                            <div className="text-right font-mono tabular-nums">
-                              <p className="text-[9px] uppercase text-[#3B4C66]">CONFIDENCE</p>
-                              <p className="text-xs font-semibold text-[#0A1628]">{confidenceLabel}</p>
-                            </div>
+                          {/* Mobile Bottom Bar / Desktop Right Metrics & Evidence CTA */}
+                          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[rgba(10,22,40,0.06)] pt-2.5 md:justify-end md:gap-4 md:border-t-0 md:pt-0">
+                            <div className="flex items-center gap-4">
+                              <div className="text-left font-mono tabular-nums md:text-right">
+                                <p className="text-[9px] uppercase text-[#3B4C66]">CONFIDENCE</p>
+                                <p className="text-xs font-semibold text-[#0A1628]">{confidenceLabel}</p>
+                              </div>
 
-                            <div className="text-right font-mono tabular-nums">
-                              <p className="text-[9px] uppercase text-[#3B4C66]">B-RISC</p>
-                              <p
-                                className={`font-display text-lg font-bold leading-none ${
-                                  isCritical ? "text-[#FF4D2E]" : "text-[#0038A8]"
-                                }`}
-                              >
-                                {formatFixed(risk.brisc_score, 1)}
-                              </p>
+                              <div className="hidden text-right font-mono tabular-nums md:block">
+                                <p className="text-[9px] uppercase text-[#3B4C66]">B-RISC</p>
+                                <p
+                                  className={`font-display text-lg font-bold leading-none ${
+                                    isCritical ? "text-[#FF4D2E]" : "text-[#0038A8]"
+                                  }`}
+                                >
+                                  {formatFixed(risk.brisc_score, 1)}
+                                </p>
+                              </div>
                             </div>
 
                             <button
@@ -650,6 +673,15 @@ export default function ExecutiveOverviewPage() {
                                   subtitle: `${risk.asset_hostname} · ${risk.environment}`,
                                   badge: risk.severity_tier,
                                   badgeTone: isCritical ? "coral" : "cobalt",
+                                  findingType:
+                                    risk.risk_type === "vulnerability"
+                                      ? "CVE"
+                                      : risk.risk_type === "supply_chain"
+                                        ? "SUPPLY_CHAIN"
+                                        : risk.risk_type === "threat_intel"
+                                          ? "THREAT_LEAD"
+                                          : "SHADOW_ASSET",
+                                  findingId: risk.risk_id,
                                   summary: risk.summary,
                                   severity: risk.severity_tier,
                                   priority: `Rank #${risk.rank} · B-RISC ${formatFixed(risk.brisc_score, 1)} / 100`,
@@ -677,7 +709,7 @@ export default function ExecutiveOverviewPage() {
                                   },
                                 })
                               }
-                              className="inline-flex h-8 items-center rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-3 text-xs font-medium text-[#0A1628] transition-all duration-200 hover:border-[#0038A8] hover:text-[#0038A8]"
+                              className="inline-flex min-h-[36px] items-center rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-4 text-xs font-medium text-[#0A1628] transition-all duration-200 hover:border-[#0038A8] hover:text-[#0038A8] md:h-8 md:px-3"
                             >
                               Evidence
                             </button>
@@ -685,7 +717,7 @@ export default function ExecutiveOverviewPage() {
                         </div>
 
                         {isOpen && (
-                          <div className="mt-3.5 space-y-3 pl-10">
+                          <div className="mt-3.5 space-y-3 pl-0 md:pl-10">
                             <BriscBreakdownBar breakdown={risk.score_breakdown} />
                             <div className="grid grid-cols-1 gap-3 rounded-xl border border-[rgba(10,22,40,0.08)] bg-[#F7F9FC] p-3.5 lg:grid-cols-2">
                               <div>
@@ -717,9 +749,9 @@ export default function ExecutiveOverviewPage() {
             {/* =============================================================== */}
             {/* 7 & 8. RECENT CHANGES TIMELINE + THIRD-PARTY DEPENDENCY SUMMARY */}
             {/* =============================================================== */}
-            <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
               {/* 7. Recent Changes Timeline */}
-              <div className="flex flex-col overflow-hidden rounded-2xl border border-[rgba(10,22,40,0.09)] bg-white shadow-[0_1px_2px_rgba(10,22,40,0.04)] lg:col-span-7">
+              <div className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[rgba(10,22,40,0.09)] bg-white shadow-[0_1px_2px_rgba(10,22,40,0.04)] lg:col-span-7">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(10,22,40,0.08)] px-5 py-4">
                   <div>
                     <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[#3B4C66]">
@@ -781,7 +813,7 @@ export default function ExecutiveOverviewPage() {
                                 {formatShortDateTime(ev.detected_at)}
                               </span>
                             </div>
-                            <p title={ev.title} className="mt-1 line-clamp-1 text-xs font-medium text-[#0A1628]">
+                            <p title={ev.title} className="mt-1 break-words text-xs font-medium text-[#0A1628] sm:line-clamp-1">
                               {ev.title}
                             </p>
                           </div>
@@ -794,6 +826,8 @@ export default function ExecutiveOverviewPage() {
                                 subtitle: `Drift Event · ${ev.event_type}`,
                                 badge: ev.severity,
                                 badgeTone: isHigh ? "coral" : "cobalt",
+                                findingType: "DRIFT",
+                                findingId: ev.id,
                                 summary: ev.title,
                                 severity: ev.severity,
                                 priority: ev.event_type,
@@ -825,7 +859,7 @@ export default function ExecutiveOverviewPage() {
                                 },
                               })
                             }
-                            className="inline-flex h-7 shrink-0 items-center rounded-full border border-[rgba(10,22,40,0.12)] bg-white px-2.5 text-[11px] font-medium text-[#0A1628] transition-all duration-200 hover:border-[#0038A8] hover:text-[#0038A8]"
+                            className="inline-flex min-h-[36px] shrink-0 items-center rounded-full border border-[rgba(10,22,40,0.12)] bg-white px-3 text-[11px] font-medium text-[#0A1628] transition-all duration-200 hover:border-[#0038A8] hover:text-[#0038A8] sm:h-7 sm:min-h-0 sm:px-2.5"
                           >
                             Diff
                           </button>
@@ -837,7 +871,7 @@ export default function ExecutiveOverviewPage() {
               </div>
 
               {/* 8. Third-Party Dependency Summary */}
-              <div className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[rgba(10,22,40,0.09)] bg-white shadow-[0_1px_2px_rgba(10,22,40,0.04)] lg:col-span-5">
+              <div className="flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[rgba(10,22,40,0.09)] bg-white shadow-[0_1px_2px_rgba(10,22,40,0.04)] lg:col-span-5">
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(10,22,40,0.08)] px-5 py-4">
                     <div>
@@ -856,8 +890,8 @@ export default function ExecutiveOverviewPage() {
                     </Link>
                   </div>
 
-                  {/* Compact 4-Metric Vendor Breakdown Strip */}
-                  <div className="grid grid-cols-4 divide-x divide-[rgba(10,22,40,0.08)] border-b border-[rgba(10,22,40,0.08)] bg-[#F7F9FC]/60">
+                  {/* Compact 4-Metric Vendor Breakdown Strip (2x2 on narrow mobile, 4-col on sm+) */}
+                  <div className="grid grid-cols-2 divide-x divide-y divide-[rgba(10,22,40,0.08)] border-b border-[rgba(10,22,40,0.08)] bg-[#F7F9FC]/60 sm:grid-cols-4 sm:divide-y-0">
                     <div className="px-3 py-3 text-center" title={`${vendorSummary.totalEndpoints} distinct endpoints`}>
                       <p className="font-mono text-[9px] uppercase text-[#3B4C66]">Total</p>
                       <p className="mt-0.5 font-display text-lg font-bold text-[#0A1628] tabular-nums">

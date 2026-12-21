@@ -743,12 +743,34 @@ function AttackGraphCanvasInner({
     runAutoFit,
   ]);
 
+  // Re-center graph smoothly on window resize or mobile orientation change
+  useEffect(() => {
+    let resizeTimer: number | null = null;
+    const handleResize = () => {
+      if (resizeTimer) window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        void fitView({
+          padding: 0.16,
+          duration: 240,
+          maxZoom: isFullscreen ? 1.4 : 1.22,
+        });
+      }, 150);
+    };
+    window.addEventListener("resize", handleResize);
+    window.addEventListener("orientationchange", handleResize);
+    return () => {
+      if (resizeTimer) window.clearTimeout(resizeTimer);
+      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("orientationchange", handleResize);
+    };
+  }, [fitView, isFullscreen]);
+
   return (
     <div
       className={`cobalt-graph-canvas relative w-full overflow-hidden border border-white/15 transition-all duration-300 ${
         isFullscreen
           ? "h-full rounded-none border-0"
-          : "min-h-[480px] rounded-2xl sm:min-h-[600px] lg:h-[720px]"
+          : "h-[440px] rounded-2xl sm:h-[520px] lg:h-[660px]"
       }`}
     >
       <ReactFlow
@@ -756,13 +778,13 @@ function AttackGraphCanvasInner({
         edges={flowEdges}
         nodeTypes={NODE_TYPES}
         fitView
-        fitViewOptions={{ padding: 0.11, maxZoom: 1.22 }}
+        fitViewOptions={{ padding: 0.16, maxZoom: 1.22 }}
         onInit={(instance) => {
           window.requestAnimationFrame(() => {
-            void instance.fitView({ padding: 0.11, duration: 280, maxZoom: 1.22 });
+            void instance.fitView({ padding: 0.16, duration: 280, maxZoom: 1.22 });
           });
         }}
-        minZoom={0.18}
+        minZoom={0.14}
         maxZoom={2.2}
         panOnDrag
         zoomOnScroll
@@ -788,6 +810,7 @@ function AttackGraphCanvasInner({
         {showMinimap && (
           <MiniMap
             position="bottom-right"
+            className="hidden md:block"
             pannable
             zoomable
             maskColor="rgba(3, 19, 56, 0.72)"
@@ -890,12 +913,12 @@ function AttackGraphCanvasInner({
           onClick={() => void zoomIn({ duration: 240 })}
           title="Zoom in"
           aria-label="Zoom in"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#CFE0FF] transition-colors duration-200 hover:bg-white/15 hover:text-white"
+          className="inline-flex h-9 w-9 min-h-[36px] min-w-[36px] items-center justify-center rounded-full text-[#CFE0FF] transition-colors duration-200 hover:bg-white/15 hover:text-white sm:h-8 sm:w-8"
         >
           <Plus className="h-4 w-4" />
         </button>
 
-        <span className="min-w-[40px] text-center font-mono text-[11px] font-semibold text-white/90 tabular-nums">
+        <span className="min-w-[38px] text-center font-mono text-[11px] font-semibold text-white/90 tabular-nums">
           {Number.isFinite(zoom) ? `${Math.round(zoom * 100)}%` : "100%"}
         </span>
 
@@ -904,7 +927,7 @@ function AttackGraphCanvasInner({
           onClick={() => void zoomOut({ duration: 240 })}
           title="Zoom out"
           aria-label="Zoom out"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#CFE0FF] transition-colors duration-200 hover:bg-white/15 hover:text-white"
+          className="inline-flex h-9 w-9 min-h-[36px] min-w-[36px] items-center justify-center rounded-full text-[#CFE0FF] transition-colors duration-200 hover:bg-white/15 hover:text-white sm:h-8 sm:w-8"
         >
           <Minus className="h-4 w-4" />
         </button>
@@ -916,7 +939,7 @@ function AttackGraphCanvasInner({
           onClick={() => runAutoFit(360)}
           title="Fit graph to view"
           aria-label="Fit graph to view"
-          className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-[#E2ECFF] transition-colors duration-200 hover:bg-white/15 hover:text-white sm:px-3"
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-[#E2ECFF] transition-colors duration-200 hover:bg-white/15 hover:text-white sm:h-8 sm:px-3"
         >
           <Scan className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Fit View</span>
@@ -928,7 +951,7 @@ function AttackGraphCanvasInner({
             onResetAll();
             window.setTimeout(() => {
               void fitView({
-                padding: isFullscreen ? 0.09 : 0.11,
+                padding: isFullscreen ? 0.1 : 0.16,
                 duration: 320,
                 maxZoom: isFullscreen ? 1.4 : 1.22,
               });
@@ -936,7 +959,7 @@ function AttackGraphCanvasInner({
           }}
           title="Reset selection, simulation, and viewport"
           aria-label="Reset graph view and simulation"
-          className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-[#E2ECFF] transition-colors duration-200 hover:bg-white/15 hover:text-white sm:px-3"
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-[#E2ECFF] transition-colors duration-200 hover:bg-white/15 hover:text-white sm:h-8 sm:px-3"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Reset</span>
@@ -950,7 +973,7 @@ function AttackGraphCanvasInner({
           onClick={() => setShowLegend((v) => !v)}
           title={showLegend ? "Hide color legend" : "Show color legend"}
           aria-label={showLegend ? "Hide color legend" : "Show color legend"}
-          className={`inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-colors duration-200 sm:px-3 ${
+          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-colors duration-200 sm:h-8 sm:px-3 ${
             showLegend
               ? "bg-white/15 text-white"
               : "text-[#B8CCF0] hover:bg-white/12 hover:text-white"
@@ -966,7 +989,7 @@ function AttackGraphCanvasInner({
           onClick={() => setShowMinimap((v) => !v)}
           title={showMinimap ? "Hide minimap" : "Show minimap"}
           aria-label={showMinimap ? "Hide minimap" : "Show minimap"}
-          className={`inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-colors duration-200 sm:px-3 ${
+          className={`hidden min-h-[36px] items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-colors duration-200 md:inline-flex sm:h-8 sm:px-3 ${
             showMinimap
               ? "bg-white/15 text-white"
               : "text-[#B8CCF0] hover:bg-white/12 hover:text-white"
@@ -982,7 +1005,7 @@ function AttackGraphCanvasInner({
           onClick={onToggleFullscreen}
           title={isFullscreen ? "Exit fullscreen presentation mode (Esc)" : "Enter fullscreen presentation mode"}
           aria-label={isFullscreen ? "Exit fullscreen presentation mode" : "Enter fullscreen presentation mode"}
-          className={`ml-auto inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors duration-200 sm:ml-0 ${
+          className={`ml-auto inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors duration-200 sm:ml-0 sm:h-8 ${
             isFullscreen
               ? "bg-[#FF4D2E] text-white hover:bg-[#E03D20]"
               : "bg-[#0038A8] text-white hover:bg-[#1D4ED8]"

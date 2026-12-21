@@ -369,87 +369,89 @@ function AttackGraphWorkspaceInner() {
         ) : graph ? (
           <>
             {/* Breach Simulator, View Mode & Presentation Controls */}
-            <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-[rgba(10,22,40,0.10)] bg-[#F7F9FC] p-4">
+            <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-[rgba(10,22,40,0.10)] bg-[#F7F9FC] p-3.5 sm:p-4">
               {/* Row 1: View Mode + Presentation Controls + Breach Simulator */}
               <div className="flex flex-col justify-between gap-3 xl:flex-row xl:items-center">
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="inline-flex h-9 items-center rounded-full border border-[rgba(10,22,40,0.12)] bg-white p-0.5">
+                <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+                  <div className="grid h-10 w-full grid-cols-2 items-center rounded-full border border-[rgba(10,22,40,0.12)] bg-white p-0.5 sm:inline-flex sm:h-9 sm:w-auto">
                     <button
                       type="button"
                       aria-pressed={viewMode === "focused"}
                       onClick={() => setViewMode("focused")}
-                      className={`inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-medium transition-all duration-200 ${
+                      className={`inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-medium transition-all duration-200 sm:h-8 sm:px-3.5 ${
                         viewMode === "focused"
                           ? "bg-[#0038A8] text-white"
                           : "text-[#3B4C66] hover:text-[#0A1628]"
                       }`}
                     >
-                      <Crosshair className="h-3.5 w-3.5" />
+                      <Crosshair className="h-3.5 w-3.5 shrink-0" />
                       Focused View
                     </button>
                     <button
                       type="button"
                       aria-pressed={viewMode === "full"}
                       onClick={() => setViewMode("full")}
-                      className={`inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-medium transition-all duration-200 ${
+                      className={`inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-medium transition-all duration-200 sm:h-8 sm:px-3.5 ${
                         viewMode === "full"
                           ? "bg-[#0038A8] text-white"
                           : "text-[#3B4C66] hover:text-[#0A1628]"
                       }`}
                     >
-                      <Layers className="h-3.5 w-3.5" />
-                      Full Topology ({graph.stats.total_nodes})
+                      <Layers className="h-3.5 w-3.5 shrink-0" />
+                      Full ({graph.stats.total_nodes})
                     </button>
                   </div>
 
-                  {simulation && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {simulation && (
+                      <button
+                        type="button"
+                        onClick={() => setIsolateBlast((prev) => !prev)}
+                        className={`inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold transition-all duration-200 ${
+                          isolateBlast
+                            ? "bg-[#FF4D2E] text-white"
+                            : "border border-[#FF4D2E]/40 bg-white text-[#D9381E] hover:bg-[#FFF1EE]"
+                        }`}
+                      >
+                        {isolateBlast ? "Blast Subgraph Only" : "Isolate Blast"}
+                      </button>
+                    )}
+
                     <button
                       type="button"
-                      onClick={() => setIsolateBlast((prev) => !prev)}
-                      className={`inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold transition-all duration-200 ${
-                        isolateBlast
-                          ? "bg-[#FF4D2E] text-white"
-                          : "border border-[#FF4D2E]/40 bg-white text-[#D9381E] hover:bg-[#FFF1EE]"
-                      }`}
+                      onClick={() => setPanelCollapsed((v) => !v)}
+                      className="hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-[rgba(10,22,40,0.12)] bg-white px-3.5 text-xs font-medium text-[#0A1628] transition-all duration-200 hover:border-[#0038A8] hover:text-[#0038A8] lg:inline-flex"
                     >
-                      {isolateBlast ? "Blast Subgraph Only" : "Isolate Blast"}
+                      {panelCollapsed ? (
+                        <>
+                          <PanelRightOpen className="h-3.5 w-3.5" />
+                          Show Details
+                        </>
+                      ) : (
+                        <>
+                          <PanelRightClose className="h-3.5 w-3.5" />
+                          Expand Canvas
+                        </>
+                      )}
                     </button>
-                  )}
 
-                  <button
-                    type="button"
-                    onClick={() => setPanelCollapsed((v) => !v)}
-                    className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-[rgba(10,22,40,0.12)] bg-white px-3.5 text-xs font-medium text-[#0A1628] transition-all duration-200 hover:border-[#0038A8] hover:text-[#0038A8]"
-                  >
-                    {panelCollapsed ? (
-                      <>
-                        <PanelRightOpen className="h-3.5 w-3.5" />
-                        Show Details
-                      </>
-                    ) : (
-                      <>
-                        <PanelRightClose className="h-3.5 w-3.5" />
-                        Expand Canvas
-                      </>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setIsFullscreen(true)}
-                    className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-[rgba(10,22,40,0.12)] bg-white px-3.5 text-xs font-medium text-[#0038A8] transition-all duration-200 hover:bg-[#0038A8] hover:text-white"
-                  >
-                    <Maximize2 className="h-3.5 w-3.5" />
-                    Presentation Mode
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsFullscreen(true)}
+                      className="inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[rgba(10,22,40,0.12)] bg-white px-3.5 text-xs font-medium text-[#0038A8] transition-all duration-200 hover:bg-[#0038A8] hover:text-white sm:flex-none"
+                    >
+                      <Maximize2 className="h-3.5 w-3.5 shrink-0" />
+                      Presentation Mode
+                    </button>
+                  </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
                   <select
                     value={targetQuery}
                     onChange={(e) => setTargetQuery(e.target.value)}
                     aria-label="Select vendor or node to simulate breach"
-                    className="h-9 max-w-[230px] rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-3.5 font-mono text-xs text-[#0A1628] transition-colors duration-200 focus:border-[#FF4D2E] focus:outline-none focus:ring-2 focus:ring-[#FF4D2E]/15"
+                    className="h-10 w-full rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-3.5 font-mono text-xs text-[#0A1628] transition-colors duration-200 focus:border-[#FF4D2E] focus:outline-none focus:ring-2 focus:ring-[#FF4D2E]/15 sm:h-9 sm:w-auto sm:max-w-[230px]"
                   >
                     {quickSimCandidates.map((c) => {
                       const domain = String(c.metadata?.domain || c.metadata?.hostname || c.id);
@@ -463,36 +465,38 @@ function AttackGraphWorkspaceInner() {
                     })}
                   </select>
 
-                  <button
-                    type="button"
-                    disabled={simulating}
-                    onClick={() => void runSimulation(selectedOrg.id, targetQuery)}
-                    className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#FF4D2E] px-4 text-xs font-semibold text-white transition-all duration-200 hover:bg-[#E03D20] hover:shadow-sm active:scale-[0.98] disabled:opacity-50"
-                  >
-                    {simulating ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Flame className="h-3.5 w-3.5" />
-                    )}
-                    Simulate Breach
-                  </button>
-
-                  {(simulation || selectedNode || selectedEdge) && (
+                  <div className="flex w-full items-center gap-2 sm:w-auto">
                     <button
                       type="button"
-                      onClick={handleResetSimulation}
-                      className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-3 text-xs font-medium text-[#0A1628] transition-all duration-200 hover:border-[#0038A8] hover:text-[#0038A8]"
+                      disabled={simulating}
+                      onClick={() => void runSimulation(selectedOrg.id, targetQuery)}
+                      className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#FF4D2E] px-4 text-xs font-semibold text-white transition-all duration-200 hover:bg-[#E03D20] hover:shadow-sm active:scale-[0.98] disabled:opacity-50 sm:h-9 sm:flex-none"
                     >
-                      <RotateCcw className="h-3.5 w-3.5" />
-                      Reset
+                      {simulating ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Flame className="h-3.5 w-3.5" />
+                      )}
+                      Simulate Breach
                     </button>
-                  )}
+
+                    {(simulation || selectedNode || selectedEdge) && (
+                      <button
+                        type="button"
+                        onClick={handleResetSimulation}
+                        className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-3.5 text-xs font-medium text-[#0A1628] transition-all duration-200 hover:border-[#0038A8] hover:text-[#0038A8] sm:h-9 sm:px-3"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        Reset
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
 
-              {/* Row 2: Layer Filter Pills */}
-              <div className="flex flex-wrap items-center gap-2 border-t border-[rgba(10,22,40,0.08)] pt-3">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#3B4C66]">
+              {/* Row 2: Horizontally Scrollable Layer Filter Pills on Mobile */}
+              <div className="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar border-t border-[rgba(10,22,40,0.08)] -mx-1 px-1 pb-1 pt-3 sm:flex-wrap sm:overflow-visible">
+                <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#3B4C66]">
                   Layers:
                 </span>
                 {ALL_NODE_TYPES.map((t) => {
@@ -503,7 +507,7 @@ function AttackGraphWorkspaceInner() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => toggleNodeType(t.key)}
-                      className={`inline-flex h-8 items-center whitespace-nowrap rounded-full px-3 text-xs font-medium transition-all duration-200 ${
+                      className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full px-3 text-xs font-medium transition-all duration-200 ${
                         active
                           ? "bg-[#0A1628] text-white"
                           : "border border-[rgba(10,22,40,0.12)] bg-white text-[#3B4C66] hover:border-[#0A1628]/30 hover:text-[#0A1628]"
@@ -517,10 +521,10 @@ function AttackGraphWorkspaceInner() {
             </div>
 
             {/* Canvas + Collapsible Right-Hand Details Panel */}
-            <div className="mt-5 grid grid-cols-1 gap-5 transition-all duration-300 xl:grid-cols-12">
+            <div className="mt-5 grid grid-cols-1 gap-5 transition-all duration-300 lg:grid-cols-12">
               <div
-                className={`transition-all duration-300 ${
-                  panelCollapsed ? "xl:col-span-12" : "xl:col-span-8"
+                className={`min-w-0 transition-all duration-300 ${
+                  panelCollapsed ? "lg:col-span-12" : "lg:col-span-8"
                 }`}
               >
                 <AttackGraphCanvas
@@ -560,9 +564,9 @@ function AttackGraphWorkspaceInner() {
                 />
               </div>
 
-              {/* Collapsible Right-Hand Concise Details Panel */}
+              {/* Collapsible Right-Hand Concise Details Panel (Stacks cleanly below on < lg) */}
               {!panelCollapsed && (
-                <div className="flex flex-col gap-4 xl:col-span-4">
+                <div className="flex min-w-0 flex-col gap-4 lg:col-span-4">
                   {/* Active Breach Simulation Concise Summary */}
                   {simulation ? (
                     <div className="rounded-2xl border border-[#FF4D2E]/40 bg-white p-5 shadow-[0_1px_3px_rgba(10,22,40,0.05)]">
@@ -612,12 +616,12 @@ function AttackGraphWorkspaceInner() {
                         {simulation.impact_narrative}
                       </p>
 
-                      {/* Top Attack Paths */}
+                      {/* Top Attack Paths (natural page scroll on mobile, capped on desktop) */}
                       <div className="mt-4 border-t border-[rgba(10,22,40,0.08)] pt-3.5">
                         <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#3B4C66]">
                           Top Attack Paths ({simulation.attack_paths.length})
                         </p>
-                        <div className="mt-2 max-h-44 space-y-2 overflow-y-auto pr-1">
+                        <div className="mt-2 space-y-2 lg:max-h-44 lg:overflow-y-auto lg:pr-1">
                           {simulation.attack_paths.slice(0, 4).map((path, idx) => (
                             <div
                               key={idx}
@@ -631,7 +635,7 @@ function AttackGraphWorkspaceInner() {
                                   CRIT {path.business_criticality}
                                 </span>
                               </div>
-                              <p className="mt-1 break-words font-mono text-[11px] leading-snug text-[#0A1628]">
+                              <p className="mt-1 break-all font-mono text-[11px] leading-snug text-[#0A1628] sm:break-words">
                                 {path.path_summary}
                               </p>
                             </div>
@@ -721,7 +725,7 @@ function AttackGraphWorkspaceInner() {
                       </div>
 
                       {showRawSimEvidence && (
-                        <pre className="mt-3 max-h-48 overflow-auto rounded-xl bg-[#031338] p-3 font-mono text-[10px] leading-relaxed text-[#CFE0FF]">
+                        <pre className="mt-3 max-h-56 overflow-x-auto whitespace-pre-wrap break-all rounded-xl bg-[#031338] p-3 font-mono text-xs leading-relaxed text-[#CFE0FF]">
                           {JSON.stringify(
                             {
                               entry_node: simulation.simulated_entry_node,
@@ -814,7 +818,7 @@ function AttackGraphWorkspaceInner() {
                             <Link2 className="h-3 w-3 text-[#0038A8]" />
                             Connected Relationships ({selectedNodeConnections.length})
                           </p>
-                          <div className="mt-2 max-h-40 space-y-1.5 overflow-y-auto pr-1">
+                          <div className="mt-2 space-y-1.5 lg:max-h-40 lg:overflow-y-auto lg:pr-1">
                             {selectedNodeConnections.map(({ edge, peer, direction }) => (
                               <button
                                 key={edge.id}
@@ -926,7 +930,7 @@ function AttackGraphWorkspaceInner() {
                       </div>
 
                       {showRawInspectorJson && (
-                        <pre className="mt-3 max-h-48 overflow-auto rounded-xl bg-[#F7F9FC] p-3 font-mono text-[10px] leading-relaxed text-[#0A1628]">
+                        <pre className="mt-3 max-h-56 overflow-x-auto whitespace-pre-wrap break-all rounded-xl bg-[#F7F9FC] p-3 font-mono text-xs leading-relaxed text-[#0A1628]">
                           {JSON.stringify(
                             selectedNode ? selectedNode.metadata : selectedEdge?.evidence_json,
                             null,

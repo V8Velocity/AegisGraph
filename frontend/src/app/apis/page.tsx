@@ -104,9 +104,9 @@ export default function ApisPage() {
   return (
     <div className="bg-white pb-16 pt-8">
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-4 border-b border-[rgba(10,22,40,0.10)] pb-6 sm:flex-row sm:items-end">
-          <div>
-            <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-col justify-between gap-3 border-b border-[rgba(10,22,40,0.10)] pb-5 sm:flex-row sm:items-end">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#0038A8]">
                 02 · JS BUNDLE AST FORENSICS &amp; CSP INVENTORY
               </p>
@@ -116,7 +116,7 @@ export default function ApisPage() {
               API &amp; Shadow API Inventory
             </h1>
           </div>
-          <div className="flex flex-wrap items-center gap-5 font-mono text-xs text-[#3B4C66] tabular-nums">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-[#3B4C66] tabular-nums">
             <span>
               {hasActiveFilters ? "SHOWING:" : "UNIQUE APIS:"}{" "}
               <strong className="text-[#0A1628]">{stats.unique}</strong>{" "}
@@ -143,41 +143,43 @@ export default function ApisPage() {
         ) : (
           <>
             {/* Filter Controls */}
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[rgba(10,22,40,0.10)] bg-[#F7F9FC] p-4">
-              <div className="flex flex-wrap items-center gap-2">
-                {PROTOCOLS.map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    aria-pressed={protocol === p}
-                    onClick={() => setProtocol(p)}
-                    className={`inline-flex h-8 items-center rounded-full px-3.5 text-xs font-medium transition-all duration-200 ${
-                      protocol === p
-                        ? "bg-[#0038A8] text-white"
-                        : "border border-[rgba(10,22,40,0.10)] bg-white text-[#3B4C66] hover:border-[#0038A8]/30 hover:text-[#0A1628]"
-                    }`}
-                  >
-                    {p}
-                  </button>
-                ))}
+            <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-[rgba(10,22,40,0.10)] bg-[#F7F9FC] p-3.5 sm:p-4 xl:flex-row xl:items-center xl:justify-between">
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+                <div className="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+                  {PROTOCOLS.map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      aria-pressed={protocol === p}
+                      onClick={() => setProtocol(p)}
+                      className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-xs font-medium transition-all duration-200 ${
+                        protocol === p
+                          ? "bg-[#0038A8] text-white"
+                          : "border border-[rgba(10,22,40,0.10)] bg-white text-[#3B4C66] hover:border-[#0038A8]/30 hover:text-[#0A1628]"
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  ))}
+                </div>
 
-                <label className="ml-2 inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#0A1628]">
+                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#0A1628] sm:ml-1">
                   <input
                     type="checkbox"
                     checked={shadowOnly}
                     onChange={(e) => setShadowOnly(e.target.checked)}
-                    className="h-3.5 w-3.5 accent-[#FF4D2E]"
+                    className="h-4 w-4 accent-[#FF4D2E]"
                   />
                   Shadow APIs Only
                 </label>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
                 <select
                   value={authFilter}
                   onChange={(e) => setAuthFilter(e.target.value)}
                   aria-label="Filter APIs by authentication mechanism"
-                  className="h-9 rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-3.5 text-xs font-medium text-[#0A1628] transition-colors duration-200 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/15"
+                  className="h-10 w-full rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-3.5 text-xs font-medium text-[#0A1628] transition-colors duration-200 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/15 sm:h-9 sm:w-auto"
                 >
                   {AUTH_OPTIONS.map((a) => (
                     <option key={a} value={a}>
@@ -190,7 +192,7 @@ export default function ApisPage() {
                   value={exposureFilter}
                   onChange={(e) => setExposureFilter(e.target.value)}
                   aria-label="Filter APIs by exposure level"
-                  className="h-9 rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-3.5 text-xs font-medium text-[#0A1628] transition-colors duration-200 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/15"
+                  className="h-10 w-full rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-3.5 text-xs font-medium text-[#0A1628] transition-colors duration-200 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/15 sm:h-9 sm:w-auto"
                 >
                   {["All", "Internal-Leaked", "Partner", "Public"].map((e) => (
                     <option key={e} value={e}>
@@ -199,7 +201,7 @@ export default function ApisPage() {
                   ))}
                 </select>
 
-                <div className="relative">
+                <div className="relative w-full sm:w-48">
                   <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#3B4C66]" />
                   <input
                     type="text"
@@ -207,7 +209,7 @@ export default function ApisPage() {
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Filter endpoint..."
                     aria-label="Search API endpoints"
-                    className="h-9 w-48 rounded-full border border-[rgba(10,22,40,0.14)] bg-white pl-9 pr-4 text-xs text-[#0A1628] transition-colors duration-200 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/15"
+                    className="h-10 w-full rounded-full border border-[rgba(10,22,40,0.14)] bg-white pl-9 pr-4 text-xs text-[#0A1628] transition-colors duration-200 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/15 sm:h-9"
                   />
                 </div>
 
@@ -215,7 +217,7 @@ export default function ApisPage() {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-3 text-xs font-medium text-[#0A1628] hover:border-[#0038A8] hover:text-[#0038A8]"
+                    className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-3 text-xs font-medium text-[#0A1628] hover:border-[#0038A8] hover:text-[#0038A8] sm:h-9 sm:w-auto"
                   >
                     <RotateCcw className="h-3 w-3" />
                     Reset
@@ -281,20 +283,20 @@ export default function ApisPage() {
                   const multiSource = group.records.length > 1;
 
                   return (
-                    <div key={group.key} className="ui-row-interactive -mx-4 rounded-xl px-4 py-3.5">
-                      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                    <div key={group.key} className="ui-row-interactive rounded-xl px-1 py-4 sm:-mx-4 sm:px-4 sm:py-3.5">
+                      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                         <button
                           type="button"
                           aria-expanded={isOpen}
                           onClick={() => setExpandedKey(isOpen ? null : group.key)}
-                          className="flex flex-1 items-start gap-3 text-left"
+                          className="flex min-w-0 flex-1 items-start gap-3 text-left"
                         >
                           <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[rgba(10,22,40,0.12)] bg-white text-[#0A1628] transition-colors duration-200 hover:border-[#0038A8]">
                             {isOpen ? <Minus className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
                           </span>
 
                           <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                               <span className="inline-flex h-6 items-center rounded-full bg-[#0038A8]/10 px-2.5 font-mono text-[10px] font-semibold text-[#0038A8]">
                                 {api.protocol}
                               </span>
@@ -336,9 +338,9 @@ export default function ApisPage() {
                           </div>
                         </button>
 
-                        <div className="flex shrink-0 flex-wrap items-center gap-3 pl-0 sm:gap-4 sm:pl-11 lg:pl-0">
+                        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[rgba(10,22,40,0.06)] pt-2.5 md:justify-end md:gap-4 md:border-t-0 md:pt-0">
                           <span className="font-mono text-xs font-semibold text-[#0038A8] tabular-nums">
-                            {formatPercent(group.maxConfidence, { isRatio: true, decimals: 0 })}
+                            {formatPercent(group.maxConfidence, { isRatio: true, decimals: 0 })} CONF
                           </span>
                           <button
                             type="button"
@@ -350,6 +352,8 @@ export default function ApisPage() {
                                 }`,
                                 badge: api.is_shadow_api ? "SHADOW API" : "DOCUMENTED",
                                 badgeTone: api.is_shadow_api ? "coral" : "cobalt",
+                                findingType: "SHADOW_ASSET",
+                                findingId: api.id,
                                 summary: formatText(
                                   api.evidence_json?.summary,
                                   `${api.protocol} endpoint discovered passively via ${group.discoverySources.join(", ")}.`
@@ -426,7 +430,7 @@ export default function ApisPage() {
                                   : api.evidence_json,
                               })
                             }
-                            className="inline-flex h-9 items-center rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-3.5 text-xs font-medium text-[#0A1628] transition-all duration-200 hover:border-[#0038A8] hover:text-[#0038A8]"
+                            className="inline-flex min-h-[40px] items-center rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-4 text-xs font-medium text-[#0A1628] transition-all duration-200 hover:border-[#0038A8] hover:text-[#0038A8] md:h-9 md:min-h-0 md:px-3.5"
                           >
                             Evidence
                           </button>
@@ -434,7 +438,7 @@ export default function ApisPage() {
                       </div>
 
                       {isOpen && (
-                        <div className="mt-4 space-y-3 pl-0 sm:pl-11">
+                        <div className="mt-4 space-y-3 pl-0 md:pl-11">
                           {multiSource && (
                             <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#0038A8]">
                               All Preserved Evidence Sources ({group.records.length} original records)

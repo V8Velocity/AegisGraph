@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, get_settings
 from app.core.guardrails import PassivePolicyViolationError, TargetNotAllowedError
+from app.core.rbac import AegisRole, record_audit_log, require_roles
 from app.db.session import get_db
 from app.models.organization import Organization
 from app.models.scan import Scan
@@ -45,6 +46,7 @@ async def list_scans(
 )
 async def start_scan(
     payload: ScanStartRequest,
+    actor_role: AegisRole = Depends(require_roles(AegisRole.SECURITY_ADMIN)),
     db: AsyncSession = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> ScanResponse:
@@ -72,6 +74,18 @@ async def start_scan(
             snapshot_variant=payload.snapshot_variant,
         )
     except TargetNotAllowedError as exc:
+        await record_audit_log(
+            db,
+            actor_role=actor_role.value,
+            action_type="ALLOWLIST_BLOCKED",
+            target=exc.target,
+            org_id=org.id,
+            details_json={
+                "reason": exc.reason,
+                "allowed_scope": exc.allowed_scope,
+            },
+            commit=True,
+        )
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail={
@@ -82,6 +96,15 @@ async def start_scan(
             },
         ) from exc
     except PassivePolicyViolationError as exc:
+        await record_audit_log(
+            db,
+            actor_role=actor_role.value,
+            action_type="PASSIVE_POLICY_BLOCKED",
+            target=exc.action,
+            org_id=org.id,
+            details_json={"reason": exc.reason},
+            commit=True,
+        )
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail={
@@ -95,6 +118,21 @@ async def start_scan(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=str(exc),
         ) from exc
+
+    await record_audit_log(
+        db,
+        actor_role=actor_role.value,
+        action_type="SCAN_TRIGGERED",
+        target=f"scan:{scan.id[:8]} ({org.name})",
+        org_id=org.id,
+        details_json={
+            "scan_id": scan.id,
+            "mode": payload.mode.value if hasattr(payload.mode, "value") else str(payload.mode),
+            "target_domains": payload.target_domains or org.primary_domains,
+            "assets_discovered": (scan.summary_json or {}).get("total_assets_discovered", 0),
+        },
+        commit=True,
+    )
 
     return ScanResponse.model_validate(scan)
 

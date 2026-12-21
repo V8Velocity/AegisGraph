@@ -1,23 +1,46 @@
 import type {
+  AegisRole,
   APIListResponse,
   AssetListResponse,
   AttackGraphResponse,
+  AuditLogListResponse,
   BreachSimulationResponse,
   DriftTimelineResponse,
   EnvironmentSummaryResponse,
+  EvaluationBenchmarkResponse,
+  FindingType,
   HealthResponse,
+  ITSMPreviewResponse,
   Organization,
+  OSSComponentListResponse,
+  OwnerTeam,
   PrioritizedRiskListResponse,
+  RemediationTicketItem,
+  RemediationTicketListResponse,
   ScanMode,
   ScanRecord,
   TechnologyListResponse,
   ThirdPartyListResponse,
+  ThreatIntelLeadItem,
+  ThreatIntelListResponse,
+  ThreatIntelVerificationStatus,
+  TicketStatus,
   TriageFunnelResponse,
   VulnerabilityListResponse,
 } from "@/types/aegis";
 
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") || "http://localhost:8000";
+
+let activeActorRole: AegisRole = "SECURITY_ADMIN";
+
+export function setApiActorRole(role: AegisRole) {
+  activeActorRole = role;
+}
+
+export function getApiActorRole(): AegisRole {
+  return activeActorRole;
+}
 
 function buildQuery(params: Record<string, string | number | boolean | undefined | null>): string {
   const qs = new URLSearchParams();
@@ -30,29 +53,34 @@ function buildQuery(params: Record<string, string | number | boolean | undefined
   return str ? `?${str}` : "";
 }
 
+async function parseErrorResponse(res: Response): Promise<string> {
+  let message = `HTTP ${res.status}`;
+  try {
+    const body = await res.json();
+    if (typeof body?.detail === "string") {
+      message = body.detail;
+    } else if (body?.detail?.reason) {
+      message = `${body.detail.error || "GUARDRAIL"}: ${body.detail.reason}`;
+    }
+  } catch {
+    // keep status text
+  }
+  return message;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
+      "X-Aegis-Role": activeActorRole,
       ...(init?.headers || {}),
     },
     cache: "no-store",
   });
 
   if (!res.ok) {
-    let message = `HTTP ${res.status}`;
-    try {
-      const body = await res.json();
-      if (typeof body?.detail === "string") {
-        message = body.detail;
-      } else if (body?.detail?.reason) {
-        message = `${body.detail.error || "GUARDRAIL"}: ${body.detail.reason}`;
-      }
-    } catch {
-      // keep status text
-    }
-    throw new Error(message);
+    throw new Error(await parseErrorResponse(res));
   }
 
   return res.json() as Promise<T>;
@@ -177,6 +205,34 @@ export const aegisApi = {
       body: JSON.stringify({}),
     }),
 
+  listThreatIntel: (params: {
+    org_id?: string;
+    category?: string;
+    verification_status?: string;
+    severity?: string;
+    search?: string;
+    limit?: number;
+  }) => request<ThreatIntelListResponse>(`/api/v1/threat-intel${buildQuery(params)}`),
+
+  updateThreatIntelStatus: (
+    leadId: string,
+    payload: { verification_status: ThreatIntelVerificationStatus; rationale?: string }
+  ) =>
+    request<ThreatIntelLeadItem>(`/api/v1/threat-intel/${leadId}/status`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  listOssComponents: (params: {
+    org_id?: string;
+    license_risk?: string;
+    is_outdated?: boolean;
+    is_malicious_flagged?: boolean;
+    ecosystem?: string;
+    search?: string;
+    limit?: number;
+  }) => request<OSSComponentListResponse>(`/api/v1/oss-components${buildQuery(params)}`),
+
   bootstrapBankingSandbox: () =>
     request<{
       status: string;
@@ -189,6 +245,86 @@ export const aegisApi = {
       method: "POST",
       body: JSON.stringify({}),
     }),
+
+  getEvaluationBenchmark: (orgId: string, recordAudit = false) =>
+    request<EvaluationBenchmarkResponse>(
+      `/api/v1/evaluation/benchmark/${orgId}${buildQuery({ record_audit: recordAudit || undefined })}`
+    ),
+
+  listTickets: (params: {
+    org_id?: string;
+    status?: string;
+    owner_team?: string;
+    finding_type?: string;
+    limit?: number;
+  }) => request<RemediationTicketListResponse>(`/api/v1/ops/tickets${buildQuery(params)}`),
+
+  createTicket: (payload: {
+    org_id: string;
+    finding_type: FindingType;
+    finding_id: string;
+    title: string;
+    severity?: string;
+    owner_team?: OwnerTeam;
+    notes?: string;
+  }) =>
+    request<RemediationTicketItem>("/api/v1/ops/tickets", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updateTicket: (
+    ticketId: string,
+    payload: { status?: TicketStatus; owner_team?: OwnerTeam; notes?: string }
+  ) =>
+    request<RemediationTicketItem>(`/api/v1/ops/tickets/${ticketId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  exportSiemCef: async (orgId: string): Promise<{ filename: string; content: string }> => {
+    const res = await fetch(
+      `${API_BASE_URL}/api/v1/ops/export/siem/${orgId}?format=cef`,
+      {
+        headers: { "X-Aegis-Role": activeActorRole },
+        cache: "no-store",
+      }
+    );
+    if (!res.ok) {
+      throw new Error(await parseErrorResponse(res));
+    }
+    return {
+      filename: `aegisgraph-siem-${orgId.slice(0, 8)}.cef`,
+      content: await res.text(),
+    };
+  },
+
+  exportSiemJson: (orgId: string) =>
+    request<Record<string, unknown>>(`/api/v1/ops/export/siem/${orgId}?format=json`),
+
+  previewItsmWebhook: (payload: {
+    org_id?: string;
+    target_system: "jira" | "servicenow";
+    finding_type: string;
+    finding_id: string;
+    title: string;
+    severity: string;
+    owner_team: string;
+    summary?: string;
+    recommended_action?: string;
+    evidence_excerpt?: string;
+  }) =>
+    request<ITSMPreviewResponse>("/api/v1/ops/export/itsm-preview", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  listAuditLogs: (params: {
+    org_id?: string;
+    actor_role?: string;
+    action_type?: string;
+    limit?: number;
+  }) => request<AuditLogListResponse>(`/api/v1/ops/audit-logs${buildQuery(params)}`),
 };
 
 export const AU_BANK_DEMO_ORG = {

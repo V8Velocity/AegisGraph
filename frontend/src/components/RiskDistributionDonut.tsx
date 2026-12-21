@@ -154,10 +154,10 @@ export function RiskDistributionDonut({
   }, [segments, total, circumference]);
 
   return (
-    <div className="flex h-full flex-col justify-between rounded-2xl border border-[rgba(10,22,40,0.09)] bg-white p-5 shadow-[0_1px_2px_rgba(10,22,40,0.04)]">
+    <div className="flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[rgba(10,22,40,0.09)] bg-white p-4 shadow-[0_1px_2px_rgba(10,22,40,0.04)] sm:p-5">
       {/* Card Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(10,22,40,0.08)] pb-3.5">
-        <div>
+        <div className="min-w-0">
           <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[#3B4C66]">
             RISK DISTRIBUTION
           </p>
@@ -170,7 +170,7 @@ export function RiskDistributionDonut({
           <div
             role="group"
             aria-label="Distribution view mode"
-            className="inline-flex h-8 items-center rounded-full border border-[rgba(10,22,40,0.10)] bg-[#F7F9FC] p-0.5"
+            className="inline-flex max-w-full flex-wrap items-center rounded-full border border-[rgba(10,22,40,0.10)] bg-[#F7F9FC] p-0.5"
           >
             <button
               type="button"

@@ -148,7 +148,7 @@ export default function DriftPage() {
           </div>
 
           {selectedOrg && (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
               <button
                 type="button"
                 disabled={isScanning}
@@ -159,18 +159,18 @@ export default function DriftPage() {
                     void triggerScan({ mode: "snapshot_replay", snapshotVariant: "drift_demo" });
                   }
                 }}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#0038A8] px-4 text-xs font-semibold text-white transition-all duration-200 hover:bg-[#002884] hover:shadow-sm active:scale-[0.98] disabled:opacity-50"
+                className="inline-flex h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#0038A8] px-3.5 text-xs font-semibold text-white transition-all duration-200 hover:bg-[#002884] hover:shadow-sm active:scale-[0.98] disabled:opacity-50 sm:h-9 sm:w-auto sm:px-4"
               >
-                <GitBranch className="h-3.5 w-3.5" />
-                Run Day-2 Drift Scan
+                <GitBranch className="h-3.5 w-3.5 shrink-0" />
+                Day-2 Drift Scan
               </button>
               <button
                 type="button"
                 disabled={diffing}
                 onClick={() => void handleManualDiff()}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-4 text-xs font-medium text-[#0A1628] transition-all duration-200 hover:border-[#0038A8] hover:text-[#0038A8]"
+                className="inline-flex h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-3.5 text-xs font-medium text-[#0A1628] transition-all duration-200 hover:border-[#0038A8] hover:text-[#0038A8] sm:h-9 sm:w-auto sm:px-4"
               >
-                <RefreshCw className={`h-3.5 w-3.5 ${diffing ? "animate-spin" : ""}`} />
+                <RefreshCw className={`h-3.5 w-3.5 shrink-0 ${diffing ? "animate-spin" : ""}`} />
                 Recompute Diff
               </button>
             </div>
@@ -189,15 +189,15 @@ export default function DriftPage() {
           </div>
         ) : (
           <>
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[rgba(10,22,40,0.10)] bg-[#F7F9FC] p-4">
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-[rgba(10,22,40,0.10)] bg-[#F7F9FC] p-3.5 sm:p-4 xl:flex-row xl:items-center xl:justify-between">
+              <div className="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
                 {EVENT_TYPES.map((t) => (
                   <button
                     key={t}
                     type="button"
                     aria-pressed={typeFilter === t}
                     onClick={() => setTypeFilter(t)}
-                    className={`inline-flex h-8 items-center rounded-full px-3 font-mono text-[10px] font-medium transition-all duration-200 ${
+                    className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full px-3 font-mono text-[10px] font-medium transition-all duration-200 ${
                       typeFilter === t
                         ? "bg-[#0038A8] text-white"
                         : "border border-[rgba(10,22,40,0.10)] bg-white text-[#3B4C66] hover:border-[#0038A8]/30 hover:text-[#0A1628]"
@@ -208,8 +208,8 @@ export default function DriftPage() {
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 font-mono text-xs">
-                <div className="relative">
+              <div className="flex w-full flex-col gap-2 font-mono text-xs sm:flex-row sm:flex-wrap sm:items-center xl:w-auto">
+                <div className="relative w-full sm:w-48">
                   <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#3B4C66]" />
                   <input
                     type="text"
@@ -217,14 +217,14 @@ export default function DriftPage() {
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search drift events..."
                     aria-label="Search drift events by title or type"
-                    className="h-9 w-48 rounded-full border border-[rgba(10,22,40,0.14)] bg-white pl-9 pr-4 font-sans text-xs text-[#0A1628] transition-colors duration-200 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/15"
+                    className="h-10 w-full rounded-full border border-[rgba(10,22,40,0.14)] bg-white pl-9 pr-4 font-sans text-xs text-[#0A1628] transition-colors duration-200 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/15 sm:h-9"
                   />
                 </div>
                 <select
                   value={sevFilter}
                   onChange={(e) => setSevFilter(e.target.value)}
                   aria-label="Filter drift events by severity"
-                  className="h-9 rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-3.5 text-xs font-medium text-[#0A1628] transition-colors duration-200 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/15"
+                  className="h-10 w-full rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-3.5 text-xs font-medium text-[#0A1628] transition-colors duration-200 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/15 sm:h-9 sm:w-auto"
                 >
                   {["All", "Critical", "High", "Medium", "Low", "Info"].map((s) => (
                     <option key={s} value={s}>
@@ -304,18 +304,18 @@ export default function DriftPage() {
                   const isOpen = expandedId === ev.id;
                   const isHigh = ev.severity === "Critical" || ev.severity === "High";
                   return (
-                    <div key={ev.id} className="ui-row-interactive -mx-4 rounded-xl px-4 py-3.5">
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div key={ev.id} className="ui-row-interactive rounded-xl px-1 py-4 sm:-mx-4 sm:px-4 sm:py-3.5">
+                      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                         <button
                           type="button"
                           aria-expanded={isOpen}
                           onClick={() => setExpandedId(isOpen ? null : ev.id)}
-                          className="flex flex-1 items-start gap-3 text-left"
+                          className="flex min-w-0 flex-1 items-start gap-3 text-left"
                         >
                           <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[rgba(10,22,40,0.12)] bg-white text-[#0A1628] transition-colors duration-200 hover:border-[#0038A8]">
                             {isOpen ? <Minus className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
                           </span>
-                          <div>
+                          <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
                               <span
                                 className={`inline-flex h-6 items-center rounded-full px-2.5 font-mono text-[10px] font-semibold uppercase ${
@@ -330,13 +330,13 @@ export default function DriftPage() {
                                 {ev.event_type}
                               </span>
                             </div>
-                            <p className="mt-1.5 font-display text-[15px] font-semibold text-[#0A1628]">
+                            <p className="mt-1.5 break-words font-display text-[15px] font-semibold text-[#0A1628]">
                               {ev.title}
                             </p>
                           </div>
                         </button>
 
-                        <div className="flex shrink-0 flex-wrap items-center gap-3 pl-0 sm:pl-0">
+                        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[rgba(10,22,40,0.06)] pt-2.5 md:justify-end md:border-t-0 md:pt-0">
                           <span className="font-mono text-xs text-[#3B4C66]">
                             {formatDateTime(ev.detected_at)}
                           </span>
@@ -348,6 +348,8 @@ export default function DriftPage() {
                                 subtitle: `Drift Event · ${ev.event_type}`,
                                 badge: ev.severity,
                                 badgeTone: isHigh ? "coral" : "cobalt",
+                                findingType: "DRIFT",
+                                findingId: ev.id,
                                 summary: ev.title,
                                 severity: ev.severity,
                                 priority: ev.event_type,
@@ -379,7 +381,7 @@ export default function DriftPage() {
                                 },
                               })
                             }
-                            className="inline-flex h-9 items-center rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-3.5 text-xs font-medium text-[#0A1628] transition-all duration-200 hover:border-[#0038A8] hover:text-[#0038A8]"
+                            className="inline-flex min-h-[40px] items-center rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-4 text-xs font-medium text-[#0A1628] transition-all duration-200 hover:border-[#0038A8] hover:text-[#0038A8] md:h-9 md:min-h-0 md:px-3.5"
                           >
                             Evidence
                           </button>
@@ -387,12 +389,12 @@ export default function DriftPage() {
                       </div>
 
                       {isOpen && (
-                        <div className="mt-4 grid grid-cols-1 gap-4 pl-11 md:grid-cols-2">
+                        <div className="mt-4 grid grid-cols-1 gap-4 pl-0 md:grid-cols-2 md:pl-11">
                           <div className="rounded-xl border border-[rgba(10,22,40,0.08)] bg-[#F7F9FC] p-4">
                             <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#4A5B75]">
                               Before (Previous Scan)
                             </p>
-                            <pre className="mt-2 overflow-auto font-mono text-[11px] leading-relaxed text-[#0A1628]">
+                            <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-all font-mono text-xs leading-relaxed text-[#0A1628]">
                               {JSON.stringify(ev.before_json, null, 2)}
                             </pre>
                           </div>
@@ -400,7 +402,7 @@ export default function DriftPage() {
                             <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#FF4D2E]">
                               After (Current Scan)
                             </p>
-                            <pre className="mt-2 overflow-auto font-mono text-[11px] leading-relaxed text-[#0A1628]">
+                            <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-all font-mono text-xs leading-relaxed text-[#0A1628]">
                               {JSON.stringify(ev.after_json, null, 2)}
                             </pre>
                           </div>

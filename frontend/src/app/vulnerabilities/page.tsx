@@ -199,15 +199,15 @@ export default function VulnerabilitiesPage() {
         ) : (
           <>
             {/* Filters & Sort Controls */}
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[rgba(10,22,40,0.10)] bg-[#F7F9FC] p-4">
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-[rgba(10,22,40,0.10)] bg-[#F7F9FC] p-3.5 sm:p-4 xl:flex-row xl:items-center xl:justify-between">
+              <div className="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
                 {VERDICTS.map((v) => (
                   <button
                     key={v}
                     type="button"
                     aria-pressed={verdict === v}
                     onClick={() => setVerdict(v)}
-                    className={`inline-flex h-8 items-center whitespace-nowrap rounded-full px-3.5 text-xs font-medium transition-all duration-200 ${
+                    className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-xs font-medium transition-all duration-200 ${
                       verdict === v
                         ? v === "Likely Exploitable"
                           ? "bg-[#FF4D2E] text-white"
@@ -220,8 +220,8 @@ export default function VulnerabilitiesPage() {
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="relative">
+              <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center xl:w-auto">
+                <div className="relative w-full sm:w-52">
                   <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#3B4C66]" />
                   <input
                     type="text"
@@ -229,7 +229,7 @@ export default function VulnerabilitiesPage() {
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search CVE, host, tech..."
                     aria-label="Search vulnerabilities by CVE ID, hostname, or product"
-                    className="h-9 w-52 rounded-full border border-[rgba(10,22,40,0.14)] bg-white pl-9 pr-4 text-xs text-[#0A1628] transition-colors duration-200 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/15"
+                    className="h-10 w-full rounded-full border border-[rgba(10,22,40,0.14)] bg-white pl-9 pr-4 text-xs text-[#0A1628] transition-colors duration-200 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/15 sm:h-9"
                   />
                 </div>
 
@@ -237,7 +237,7 @@ export default function VulnerabilitiesPage() {
                 <div
                   role="group"
                   aria-label="Sort vulnerabilities"
-                  className="inline-flex h-9 items-center gap-1 rounded-full border border-[rgba(10,22,40,0.12)] bg-white p-0.5 pl-3 text-xs"
+                  className="inline-flex h-10 w-full items-center justify-between gap-1 rounded-full border border-[rgba(10,22,40,0.12)] bg-white p-0.5 pl-3 text-xs sm:h-9 sm:w-auto"
                 >
                   <span className="inline-flex items-center gap-1 font-medium text-[#3B4C66]">
                     <ArrowUpDown className="h-3 w-3" />
@@ -360,20 +360,20 @@ export default function VulnerabilitiesPage() {
                   const version = String(vuln.evidence_json?.raw_version || "");
 
                   return (
-                    <div key={vuln.id} className="ui-row-interactive -mx-4 rounded-xl px-4 py-3.5">
-                      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                    <div key={vuln.id} className="ui-row-interactive rounded-xl px-1 py-4 sm:-mx-4 sm:px-4 sm:py-3.5">
+                      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                         <button
                           type="button"
                           aria-expanded={isOpen}
                           onClick={() => setExpandedId(isOpen ? null : vuln.id)}
-                          className="flex flex-1 items-start gap-3 text-left"
+                          className="flex min-w-0 flex-1 items-start gap-3 text-left"
                         >
                           <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[rgba(10,22,40,0.12)] bg-white text-[#0A1628] transition-colors duration-200 hover:border-[#0038A8]">
                             {isOpen ? <Minus className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
                           </span>
 
                           <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                               <span className="font-mono text-sm font-semibold text-[#0A1628]">
                                 {vuln.cve_id}
                               </span>
@@ -395,7 +395,7 @@ export default function VulnerabilitiesPage() {
                                 </span>
                               )}
                               {host && (
-                                <span className="font-mono text-xs text-[#3B4C66]">
+                                <span className="break-all font-mono text-xs text-[#3B4C66] sm:break-words">
                                   {host} · {product} {version}
                                 </span>
                               )}
@@ -406,8 +406,8 @@ export default function VulnerabilitiesPage() {
                           </div>
                         </button>
 
-                        <div className="flex flex-wrap items-center gap-3 pl-0 sm:gap-4 sm:pl-11 lg:pl-0">
-                          <div className="text-right font-mono text-xs tabular-nums">
+                        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[rgba(10,22,40,0.06)] pt-2.5 md:justify-end md:gap-4 md:border-t-0 md:pt-0">
+                          <div className="font-mono text-xs tabular-nums md:text-right">
                             <span className="text-[#3B4C66]">CVSS </span>
                             <strong className="text-[#0A1628]">
                               {formatFixed(vuln.cvss_score, 1)}
@@ -442,6 +442,9 @@ export default function VulnerabilitiesPage() {
                                 subtitle: `${host} · ${product} ${version}`.trim(),
                                 badge: vuln.is_cisa_kev ? "CISA KEV" : vuln.cvss_severity || "CVE",
                                 badgeTone: isExp || vuln.is_cisa_kev ? "coral" : "cobalt",
+                                findingType: "CVE",
+                                findingId: vuln.id,
+                                ownerTeam: "AppSec",
                                 summary: vuln.raw_description,
                                 severity: vuln.cvss_severity || vuln.ai_verdict,
                                 priority: `${vuln.is_cisa_kev ? "CISA KEV · " : ""}CVSS ${formatFixed(vuln.cvss_score, 1)} · EPSS ${formatPercent(vuln.epss_score, { isRatio: true, decimals: 1 })}`,
@@ -512,7 +515,7 @@ export default function VulnerabilitiesPage() {
                                 },
                               });
                             }}
-                            className="inline-flex h-9 items-center rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-3.5 text-xs font-medium text-[#0A1628] transition-all duration-200 hover:border-[#0038A8] hover:text-[#0038A8]"
+                            className="inline-flex min-h-[40px] items-center rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-4 text-xs font-medium text-[#0A1628] transition-all duration-200 hover:border-[#0038A8] hover:text-[#0038A8] md:h-9 md:min-h-0 md:px-3.5"
                           >
                             Evidence
                           </button>
@@ -520,7 +523,7 @@ export default function VulnerabilitiesPage() {
                       </div>
 
                       {isOpen && (
-                        <div className="mt-4 grid grid-cols-1 gap-4 pl-11 lg:grid-cols-3">
+                        <div className="mt-4 grid grid-cols-1 gap-4 pl-0 md:pl-11 lg:grid-cols-3">
                           <div className="rounded-xl border border-[rgba(10,22,40,0.08)] bg-[#F7F9FC] p-4">
                             <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#0038A8]">
                               Triage Reasoning ({formatPercent(vuln.ai_confidence, { isRatio: true, decimals: 0 })} Conf)

@@ -17,7 +17,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="overflow-x-hidden">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -26,7 +26,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-white text-[#0A1628] antialiased">
+      <body className="min-h-screen overflow-x-hidden bg-white text-[#0A1628] antialiased">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-[#0038A8] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-lg"
@@ -34,10 +34,12 @@ export default function RootLayout({
           Skip to main content
         </a>
         <AegisProvider>
-          <Navbar />
-          <main id="main-content" className="min-h-[calc(100vh-3.5rem)]">
-            {children}
-          </main>
+          <div className="flex min-h-screen w-full flex-col overflow-x-hidden">
+            <Navbar />
+            <main id="main-content" className="min-w-0 flex-1 overflow-x-hidden">
+              {children}
+            </main>
+          </div>
           <EvidenceDrawer />
           <ToastBanner />
         </AegisProvider>

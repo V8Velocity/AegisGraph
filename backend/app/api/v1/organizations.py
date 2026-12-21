@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.rbac import AegisRole, record_audit_log, require_roles
 from app.db.session import get_db
 from app.models.organization import Organization
 from app.schemas.organization import OrganizationCreate, OrganizationResponse
@@ -23,6 +24,7 @@ router = APIRouter(prefix="/organizations", tags=["Organizations"])
 )
 async def create_organization(
     payload: OrganizationCreate,
+    actor_role: AegisRole = Depends(require_roles(AegisRole.SECURITY_ADMIN)),
     db: AsyncSession = Depends(get_db),
 ) -> OrganizationResponse:
     """
@@ -48,6 +50,20 @@ async def create_organization(
         brand_favicon_hashes=payload.brand_favicon_hashes,
     )
     db.add(org)
+    await db.flush()
+    await record_audit_log(
+        db,
+        actor_role=actor_role.value,
+        action_type="SCOPE_AUTHORIZED",
+        target=org.name,
+        org_id=org.id,
+        details_json={
+            "primary_domains": org.primary_domains,
+            "allowed_scope": org.allowed_scope,
+            "known_inventory_count": len(org.known_inventory or []),
+        },
+        commit=False,
+    )
     await db.commit()
     await db.refresh(org)
     return OrganizationResponse.model_validate(org)

@@ -69,6 +69,7 @@ from app.services.tech_cve.tech_fingerprinter import (
 )
 from app.services.tech_cve.threat_feeds import ThreatFeedService
 from app.services.tech_cve.types import AssetContextForJudge, TriageFunnelMetrics
+from app.services.threat_intel.intel_correlator import ThreatIntelCorrelator
 
 logger = logging.getLogger(__name__)
 
@@ -815,6 +816,45 @@ class DiscoveryOrchestrator:
                 current_scan_id=scan.id,
             )
 
+            # ------------------------------------------------------------------
+            # Phase 7: Lawful Threat Intelligence, Leak Leads & OSS Advisories
+            # ------------------------------------------------------------------
+            org_assets = (
+                await self.db.execute(select(Asset).where(Asset.org_id == org.id))
+            ).scalars().all()
+            org_asset_ids = [a.id for a in org_assets]
+            org_third_parties = (
+                await self.db.execute(select(ThirdParty).where(ThirdParty.org_id == org.id))
+            ).scalars().all()
+            org_techs = (
+                (
+                    await self.db.execute(
+                        select(Technology).where(Technology.asset_id.in_(org_asset_ids))
+                    )
+                ).scalars().all()
+                if org_asset_ids
+                else []
+            )
+            org_vulns = (
+                (
+                    await self.db.execute(
+                        select(Vulnerability).where(Vulnerability.asset_id.in_(org_asset_ids))
+                    )
+                ).scalars().all()
+                if org_asset_ids
+                else []
+            )
+
+            intel_correlator = ThreatIntelCorrelator(self.db)
+            intel_stats = await intel_correlator.correlate_and_persist(
+                org=org,
+                mode=mode,
+                assets=org_assets,
+                third_parties=org_third_parties,
+                technologies=org_techs,
+                vulnerabilities=org_vulns,
+            )
+
             duration_ms = int((time.monotonic() - t0) * 1000)
             scan.status = ScanStatus.COMPLETED.value
             scan.completed_at = datetime.now(timezone.utc)
@@ -843,6 +883,8 @@ class DiscoveryOrchestrator:
                 "graph_edges_synced": graph_edges_synced,
                 "previous_scan_id": prev_scan_id,
                 "drift_events_detected": len(drift_events),
+                "threat_intel_leads_count": intel_stats["threat_intel_leads_count"],
+                "oss_components_count": intel_stats["oss_components_count"],
                 "duration_ms": duration_ms,
                 "warnings_count": len(warnings),
                 "warnings": warnings[:20],

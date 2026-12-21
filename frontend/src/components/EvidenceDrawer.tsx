@@ -17,8 +17,12 @@ import {
   ChevronUp,
   CheckCircle2,
   ClipboardList,
+  TicketPlus,
+  Loader2,
 } from "lucide-react";
+import { aegisApi } from "@/lib/api";
 import { useAegis, type EvidenceDrawerPayload, type ProvenanceKind } from "@/context/AegisContext";
+import type { FindingType } from "@/types/aegis";
 import { BriscBreakdownBar } from "@/components/BriscBreakdownBar";
 import { DataSourceBadge } from "@/components/DataSourceBadge";
 import {
@@ -158,12 +162,38 @@ async function copyTextSafe(text: string): Promise<boolean> {
   return false;
 }
 
+function inferFindingType(drawer: EvidenceDrawerPayload): FindingType {
+  if (drawer.findingType) return drawer.findingType;
+  const hay = `${drawer.title} ${drawer.subtitle || ""} ${drawer.evidenceSource || ""}`.toLowerCase();
+  if (hay.includes("cve-") || hay.includes("vulnerability")) return "CVE";
+  if (hay.includes("supply-chain") || hay.includes("3rd-party") || hay.includes("4th-party") || hay.includes("vendor")) {
+    return "SUPPLY_CHAIN";
+  }
+  if (hay.includes("drift")) return "DRIFT";
+  if (hay.includes("threat") || hay.includes("leak") || hay.includes("ioc") || hay.includes("advisory")) {
+    return "THREAT_LEAD";
+  }
+  return "SHADOW_ASSET";
+}
+
+function normalizeTicketSeverity(raw?: string): string {
+  const upper = (raw || "").toUpperCase();
+  if (upper.includes("CRITICAL") || upper.includes("EXPLOITABLE")) return "CRITICAL";
+  if (upper.includes("HIGH") || upper.includes("KEV")) return "HIGH";
+  if (upper.includes("LOW")) return "LOW";
+  if (upper.includes("MEDIUM") || upper.includes("REVIEW")) return "MEDIUM";
+  return "HIGH";
+}
+
 export function EvidenceDrawer() {
-  const { evidenceDrawer, closeEvidence, selectedOrg, latestScan, scanMode, notify } = useAegis();
+  const { evidenceDrawer, closeEvidence, selectedOrg, latestScan, scanMode, notify, refreshWorkspace } =
+    useAegis();
 
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [copiedJson, setCopiedJson] = useState(false);
   const [showRawJson, setShowRawJson] = useState(false);
+  const [creatingTicket, setCreatingTicket] = useState(false);
+  const [createdTicketRef, setCreatedTicketRef] = useState<string | null>(null);
 
   const asideRef = useRef<HTMLElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -180,6 +210,8 @@ export function EvidenceDrawer() {
       setShowRawJson(false);
       setCopiedSummary(false);
       setCopiedJson(false);
+      setCreatingTicket(false);
+      setCreatedTicketRef(null);
     }
   }, [evidenceDrawer]);
 
@@ -289,6 +321,39 @@ export function EvidenceDrawer() {
     notify(`Exported aegisgraph-evidence-${slug || "record"}.json`, "cobalt");
   }, [evidenceDrawer, dataSource.label, notify]);
 
+  const handleCreateTicket = useCallback(async () => {
+    if (!evidenceDrawer || !selectedOrg || creatingTicket) return;
+    setCreatingTicket(true);
+    try {
+      const findingType = inferFindingType(evidenceDrawer);
+      const findingId =
+        evidenceDrawer.findingId ||
+        evidenceDrawer.title
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .slice(0, 64);
+      const ticket = await aegisApi.createTicket({
+        org_id: selectedOrg.id,
+        finding_type: findingType,
+        finding_id: findingId,
+        title: evidenceDrawer.title,
+        severity: normalizeTicketSeverity(evidenceDrawer.severity || evidenceDrawer.badge),
+        owner_team: evidenceDrawer.ownerTeam,
+        notes: evidenceDrawer.remediation || evidenceDrawer.summary || undefined,
+      });
+      setCreatedTicketRef(ticket.external_ref);
+      notify(
+        `Ticket ${ticket.external_ref} created and assigned to ${ticket.owner_team}.`,
+        "cobalt"
+      );
+      await refreshWorkspace();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Failed to create ticket.", "coral");
+    } finally {
+      setCreatingTicket(false);
+    }
+  }, [creatingTicket, evidenceDrawer, notify, refreshWorkspace, selectedOrg]);
+
   const provenanceKind: ProvenanceKind = evidenceDrawer?.provenanceKind || "deterministic_rule";
   const provenanceMeta = PROVENANCE_META[provenanceKind];
   const confidenceAvailable = Boolean(
@@ -328,10 +393,10 @@ export function EvidenceDrawer() {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", stiffness: 360, damping: 36 }}
-            className="fixed right-0 top-0 z-50 flex h-full w-full flex-col border-l border-[rgba(10,22,40,0.12)] bg-white shadow-2xl sm:max-w-xl lg:max-w-2xl"
+            className="fixed right-0 top-0 z-50 flex h-full w-full flex-col border-l border-[rgba(10,22,40,0.12)] bg-white shadow-2xl sm:max-w-lg md:max-w-xl lg:max-w-2xl"
           >
             {/* Sticky Header */}
-            <div className="flex items-start justify-between gap-4 border-b border-[rgba(10,22,40,0.10)] bg-white px-6 py-4">
+            <div className="flex items-start justify-between gap-3 border-b border-[rgba(10,22,40,0.10)] bg-white px-4 py-4 sm:px-6">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#3B4C66]">
@@ -343,13 +408,13 @@ export function EvidenceDrawer() {
                 <h2
                   id="evidence-drawer-title"
                   title={evidenceDrawer.title}
-                  className="mt-2 truncate font-display text-lg font-semibold text-[#0A1628] sm:text-xl"
+                  className="mt-2 break-words font-display text-lg font-semibold text-[#0A1628] sm:text-xl"
                 >
                   {evidenceDrawer.title}
                 </h2>
                 <p
                   id="evidence-drawer-subtitle"
-                  className="mt-0.5 truncate font-mono text-xs text-[#3B4C66]"
+                  className="mt-0.5 break-all font-mono text-xs text-[#3B4C66]"
                 >
                   {evidenceDrawer.subtitle || "Stored audit provenance record"}
                 </p>
@@ -359,15 +424,15 @@ export function EvidenceDrawer() {
                 ref={closeBtnRef}
                 type="button"
                 onClick={closeEvidence}
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[rgba(10,22,40,0.12)] text-[#3B4C66] transition-colors duration-200 hover:bg-[#F7F9FC] hover:text-[#0A1628] focus:outline-none focus:ring-2 focus:ring-[#0038A8]"
+                className="inline-flex h-10 w-10 min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-full border border-[rgba(10,22,40,0.12)] text-[#3B4C66] transition-colors duration-200 hover:bg-[#F7F9FC] hover:text-[#0A1628] focus:outline-none focus:ring-2 focus:ring-[#0038A8]"
                 aria-label="Close evidence panel"
               >
-                <X className="h-4 w-4" />
+                <X className="h-5 w-5" />
               </button>
             </div>
 
             {/* Scrollable Structured Evidence Body (Exact 10-Point Order) */}
-            <div className="flex-1 divide-y divide-[rgba(10,22,40,0.08)] overflow-y-auto px-6 py-2">
+            <div className="flex-1 divide-y divide-[rgba(10,22,40,0.08)] overflow-y-auto px-4 py-2 sm:px-6">
               {/* 1. Finding Summary */}
               <section className="py-4">
                 <h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#3B4C66]">
@@ -652,16 +717,46 @@ export function EvidenceDrawer() {
                 </div>
 
                 {showRawJson && (
-                  <pre className="mt-3 max-h-72 overflow-auto rounded-xl border border-[rgba(10,22,40,0.10)] bg-[#F7F9FC] p-3.5 font-mono text-[11px] leading-relaxed text-[#0A1628]">
+                  <pre className="mt-3 max-h-72 overflow-x-auto whitespace-pre-wrap break-all rounded-xl border border-[rgba(10,22,40,0.10)] bg-[#F7F9FC] p-3.5 font-mono text-xs leading-relaxed text-[#0A1628]">
                     {JSON.stringify(evidenceDrawer.json, null, 2)}
                   </pre>
                 )}
               </section>
             </div>
 
-            {/* Sticky Action Footer: Copy Summary, Export JSON, Close */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(10,22,40,0.10)] bg-[#F7F9FC] px-6 py-3.5">
+            {/* Sticky Action Footer: Create Ticket, Copy Summary, Export JSON, Close */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(10,22,40,0.10)] bg-[#F7F9FC] px-4 py-3.5 sm:px-6">
               <div className="flex flex-wrap items-center gap-2">
+                {selectedOrg && (
+                  <button
+                    type="button"
+                    disabled={creatingTicket || Boolean(createdTicketRef)}
+                    onClick={() => void handleCreateTicket()}
+                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-all duration-200 focus:outline-none focus:ring-2 disabled:opacity-75 sm:min-h-[36px] ${
+                      createdTicketRef
+                        ? "border border-emerald-300 bg-emerald-50 text-emerald-800"
+                        : "bg-[#FF4D2E] text-white hover:bg-[#E03D20] focus:ring-[#FF4D2E]/40"
+                    }`}
+                  >
+                    {creatingTicket ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        Creating…
+                      </>
+                    ) : createdTicketRef ? (
+                      <>
+                        <Check className="h-3.5 w-3.5" />
+                        Ticket {createdTicketRef}
+                      </>
+                    ) : (
+                      <>
+                        <TicketPlus className="h-3.5 w-3.5" />
+                        Create Ticket
+                      </>
+                    )}
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={() => void handleCopySummary()}

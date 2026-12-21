@@ -26,6 +26,7 @@ from app.models.api_inventory import APIInventory, ExposureLevel
 from app.models.asset import Asset
 from app.models.technology import Technology
 from app.models.third_party import ThirdParty, VendorTier
+from app.models.threat_intel import ThreatIntelLead, VerificationStatus
 from app.models.vulnerability import AIVerdict, Vulnerability
 from app.services.graph.attack_graph import compute_asset_business_criticality
 
@@ -196,6 +197,41 @@ class BRISCScorer:
         asset_by_host = {a.hostname.lower(): a for a in assets}
         asset_ids = list(asset_by_id.keys())
 
+        # Load ONLY analyst-confirmed threat-intel leads for transparent B-RISC elevation
+        # (Uncorroborated or dismissed leads NEVER inflate risk scores!)
+        ti_stmt = select(ThreatIntelLead).where(
+            ThreatIntelLead.verification_status == VerificationStatus.ANALYST_CONFIRMED.value
+        )
+        if org_id is not None:
+            ti_stmt = ti_stmt.where(ThreatIntelLead.org_id == org_id)
+        confirmed_leads = (await self.db.execute(ti_stmt)).scalars().all()
+        confirmed_by_asset: Dict[str, List[ThreatIntelLead]] = {}
+        confirmed_by_vendor: Dict[str, List[ThreatIntelLead]] = {}
+        for lead in confirmed_leads:
+            if lead.asset_id:
+                confirmed_by_asset.setdefault(lead.asset_id, []).append(lead)
+            if lead.vendor_id:
+                confirmed_by_vendor.setdefault(lead.vendor_id, []).append(lead)
+
+        def _ti_boost(leads: List[ThreatIntelLead]) -> tuple[float, str, List[Dict[str, Any]]]:
+            if not leads:
+                return 0.0, "", []
+            sev_points = {"CRITICAL": 12.0, "HIGH": 8.0, "MEDIUM": 4.0, "LOW": 2.0}
+            boost = min(15.0, sum(sev_points.get(l.severity.upper(), 4.0) for l in leads))
+            labels = [f"{l.category} ({l.indicator_value})" for l in leads[:2]]
+            note = f" + Confirmed Threat Intel (+{boost:.0f}): {', '.join(labels)}."
+            summary_list = [
+                {
+                    "lead_id": l.id,
+                    "category": l.category,
+                    "severity": l.severity,
+                    "indicator_value": l.indicator_value,
+                    "source_name": l.source_name,
+                }
+                for l in leads
+            ]
+            return boost, note, summary_list
+
         items: List[Dict[str, Any]] = []
 
         # ------------------------------------------------------------------
@@ -237,7 +273,9 @@ class BRISCScorer:
                     AIVerdict.MITIGATED_BY_EDGE_WAF.value: 0.35,
                     AIVerdict.LIKELY_FALSE_POSITIVE.value: 0.08,
                 }.get(vuln.ai_verdict, 0.70)
-                expl = _clamp100(raw_expl * verdict_mult)
+                expl_base = _clamp100(raw_expl * verdict_mult)
+                ti_boost, ti_note, ti_refs = _ti_boost(confirmed_by_asset.get(asset.id, []))
+                expl = _clamp100(expl_base + ti_boost)
 
                 crit = compute_asset_business_criticality(
                     asset.hostname, asset.environment, asset.asset_type
@@ -250,7 +288,7 @@ class BRISCScorer:
                     exploitability=expl,
                     exploitability_reason=(
                         f"{vuln.cve_id}: CVSS {vuln.cvss_score}, EPSS {(vuln.epss_score or 0)*100:.1f}%, "
-                        f"CISA KEV={vuln.is_cisa_kev}, AI verdict='{vuln.ai_verdict}'."
+                        f"CISA KEV={vuln.is_cisa_kev}, AI verdict='{vuln.ai_verdict}'.{ti_note}"
                     ),
                     business_criticality=crit,
                     business_criticality_reason=(
@@ -291,6 +329,11 @@ class BRISCScorer:
                             "ai_verdict": vuln.ai_verdict,
                             "mitigating_controls": vuln.mitigating_controls_json or [],
                             "tech_cpe": tech.normalized_cpe if tech else None,
+                            **(
+                                {"confirmed_threat_intel_leads": ti_refs}
+                                if ti_refs
+                                else {}
+                            ),
                         },
                     }
                 )
@@ -477,7 +520,10 @@ class BRISCScorer:
 
                 missing_sri = "MISSING_SRI_HASH" in risk_codes
                 perm_csp = "PERMISSIVE_CSP_SCRIPT_SRC" in risk_codes
-                expl = min(100.0, vendor.risk_score)
+                v_ti_boost, v_ti_note, v_ti_refs = _ti_boost(
+                    confirmed_by_vendor.get(vendor.id, [])
+                )
+                expl = min(100.0, vendor.risk_score + v_ti_boost)
                 exp_score = _clamp100(55.0 + len(prod_hosts) * 18.0 + (15.0 if vendor.tier == VendorTier.FOURTH_PARTY.value else 0.0))
                 waf_gap = 85.0 if (missing_sri and perm_csp) else 70.0 if missing_sri else 55.0
 
@@ -485,7 +531,7 @@ class BRISCScorer:
                     exploitability=expl,
                     exploitability_reason=(
                         f"{vendor.tier} vendor '{vendor.vendor_name}' ({vendor.category}) risk score "
-                        f"{vendor.risk_score}/100 ({', '.join(sorted(risk_codes)) or 'supply chain'})."
+                        f"{vendor.risk_score}/100 ({', '.join(sorted(risk_codes)) or 'supply chain'}).{v_ti_note}"
                     ),
                     business_criticality=max_crit,
                     business_criticality_reason=(
@@ -534,6 +580,86 @@ class BRISCScorer:
                             "category": vendor.category,
                             "risk_factors": vendor.risk_factors_json or [],
                             "impacted_bank_assets": impacted_hosts,
+                            **(
+                                {"confirmed_threat_intel_leads": v_ti_refs}
+                                if v_ti_refs
+                                else {}
+                            ),
+                        },
+                    }
+                )
+
+        # ------------------------------------------------------------------
+        # 5. Analyst-Confirmed Active Threat Intelligence Leads (Phase 7)
+        # ------------------------------------------------------------------
+        if confirmed_leads and risk_type in {None, "threat_intel"}:
+            sev_expl = {"CRITICAL": 92.0, "HIGH": 78.0, "MEDIUM": 60.0, "LOW": 40.0}
+            for lead in confirmed_leads:
+                asset = asset_by_id.get(lead.asset_id) if lead.asset_id else None
+                crit = (
+                    compute_asset_business_criticality(
+                        asset.hostname, asset.environment, asset.asset_type
+                    )
+                    if asset
+                    else 72.0
+                )
+                exp_score, exp_reason = (
+                    _compute_asset_exposure(asset, extra_boost=12.0)
+                    if asset
+                    else (75.0, "External threat intelligence indicator linked to organization.")
+                )
+                waf_gap, waf_reason = (
+                    _compute_asset_edge_waf_gap(asset)
+                    if asset
+                    else (70.0, "External leak/advisory vectors bypass perimeter WAF controls.")
+                )
+                expl = sev_expl.get(lead.severity.upper(), 65.0)
+                conf_score = _clamp100(lead.confidence_score * 100.0)
+
+                brisc = compute_brisc_score(
+                    exploitability=expl,
+                    exploitability_reason=(
+                        f"Analyst-confirmed {lead.category} ({lead.severity}) from {lead.source_name}."
+                    ),
+                    business_criticality=crit,
+                    business_criticality_reason=(
+                        f"Impacts {asset.hostname} ({asset.environment})."
+                        if asset
+                        else f"Organizational indicator: {lead.indicator_value}."
+                    ),
+                    exposure=exp_score,
+                    exposure_reason=exp_reason,
+                    edge_waf_gap=waf_gap,
+                    edge_waf_gap_reason=waf_reason,
+                    confidence=conf_score,
+                    confidence_reason=(
+                        f"Analyst-confirmed lead (source reliability={lead.source_reliability}, "
+                        f"confidence={lead.confidence_score:.0%})."
+                    ),
+                )
+
+                items.append(
+                    {
+                        "risk_id": f"threat_intel:{lead.id}",
+                        "org_id": lead.org_id,
+                        "risk_type": "threat_intel",
+                        "title": f"Confirmed Threat Intel: {lead.title}",
+                        "asset_id": asset.id if asset else None,
+                        "asset_hostname": asset.hostname if asset else lead.indicator_value,
+                        "environment": asset.environment if asset else "External",
+                        "brisc_score": brisc.brisc_score,
+                        "severity_tier": brisc.severity_tier,
+                        "score_breakdown": brisc.breakdown,
+                        "summary": lead.safe_excerpt,
+                        "recommended_action": lead.recommended_action,
+                        "evidence_json": {
+                            "lead_id": lead.id,
+                            "category": lead.category,
+                            "indicator_value": lead.indicator_value,
+                            "source_name": lead.source_name,
+                            "verification_status": lead.verification_status,
+                            "analyst_rationale": lead.analyst_rationale,
+                            "evidence": lead.evidence_json or {},
                         },
                     }
                 )

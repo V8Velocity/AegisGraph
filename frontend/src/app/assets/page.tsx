@@ -106,9 +106,9 @@ function AssetsWorkspaceInner() {
     <div className="bg-white pb-16 pt-8">
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="flex flex-col justify-between gap-4 border-b border-[rgba(10,22,40,0.10)] pb-6 sm:flex-row sm:items-end">
-          <div>
-            <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-col justify-between gap-3 border-b border-[rgba(10,22,40,0.10)] pb-5 sm:flex-row sm:items-end">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#0038A8]">
                 01 · PASSIVE DISCOVERY &amp; ENVIRONMENT INVENTORY
               </p>
@@ -118,7 +118,7 @@ function AssetsWorkspaceInner() {
               Assets &amp; Shadow Assets
             </h1>
           </div>
-          <div className="flex items-center gap-5 font-mono text-xs text-[#3B4C66] tabular-nums">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-[#3B4C66] tabular-nums">
             <span>
               {hasActiveFilters ? "SHOWING:" : "TOTAL:"}{" "}
               <strong className="text-[#0A1628]">{total}</strong>
@@ -142,16 +142,16 @@ function AssetsWorkspaceInner() {
         ) : (
           <>
             {/* Filter Ribbon */}
-            <div className="mt-6 space-y-3 rounded-2xl border border-[rgba(10,22,40,0.10)] bg-[#F7F9FC] p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
+            <div className="mt-6 space-y-3 rounded-2xl border border-[rgba(10,22,40,0.10)] bg-[#F7F9FC] p-3.5 sm:p-4">
+              <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                <div className="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
                   {ENVIRONMENTS.map((env) => (
                     <button
                       key={env}
                       type="button"
                       aria-pressed={envFilter === env}
                       onClick={() => setEnvFilter(env)}
-                      className={`inline-flex h-8 items-center rounded-full px-3.5 text-xs font-medium transition-all duration-200 ${
+                      className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-xs font-medium transition-all duration-200 ${
                         envFilter === env
                           ? "bg-[#0038A8] text-white"
                           : "border border-[rgba(10,22,40,0.10)] bg-white text-[#3B4C66] hover:border-[#0038A8]/30 hover:text-[#0A1628]"
@@ -166,7 +166,7 @@ function AssetsWorkspaceInner() {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-3 text-xs font-medium text-[#0A1628] transition-colors hover:border-[#0038A8] hover:text-[#0038A8]"
+                    className="inline-flex h-8 shrink-0 items-center gap-1.5 self-start rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-3 text-xs font-medium text-[#0A1628] transition-colors hover:border-[#0038A8] hover:text-[#0038A8] sm:self-auto"
                   >
                     <RotateCcw className="h-3 w-3" />
                     Reset Filters
@@ -174,9 +174,9 @@ function AssetsWorkspaceInner() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[rgba(10,22,40,0.08)] pt-3">
-                <div className="flex flex-wrap items-center gap-4">
-                  <div className="relative">
+              <div className="flex flex-col justify-between gap-3 border-t border-[rgba(10,22,40,0.08)] pt-3 md:flex-row md:items-center">
+                <div className="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center md:w-auto">
+                  <div className="relative w-full sm:w-56">
                     <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#3B4C66]" />
                     <input
                       type="text"
@@ -184,33 +184,35 @@ function AssetsWorkspaceInner() {
                       onChange={(e) => setSearch(e.target.value)}
                       placeholder="Search hostname..."
                       aria-label="Search assets by hostname"
-                      className="h-9 w-full max-w-[240px] rounded-full border border-[rgba(10,22,40,0.14)] bg-white pl-9 pr-4 text-xs text-[#0A1628] transition-colors duration-200 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/15 sm:w-56"
+                      className="h-10 w-full rounded-full border border-[rgba(10,22,40,0.14)] bg-white pl-9 pr-4 text-xs text-[#0A1628] transition-colors duration-200 focus:border-[#0038A8] focus:outline-none focus:ring-2 focus:ring-[#0038A8]/15 sm:h-9"
                     />
                   </div>
 
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#0A1628]">
-                    <input
-                      type="checkbox"
-                      checked={shadowOnly}
-                      onChange={(e) => setShadowOnly(e.target.checked)}
-                      className="h-3.5 w-3.5 accent-[#FF4D2E]"
-                    />
-                    Shadow Only
-                  </label>
+                  <div className="flex flex-wrap items-center gap-4">
+                    <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#0A1628]">
+                      <input
+                        type="checkbox"
+                        checked={shadowOnly}
+                        onChange={(e) => setShadowOnly(e.target.checked)}
+                        className="h-4 w-4 accent-[#FF4D2E]"
+                      />
+                      Shadow Only
+                    </label>
 
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#0A1628]">
-                    <input
-                      type="checkbox"
-                      checked={exposedOnly}
-                      onChange={(e) => setExposedOnly(e.target.checked)}
-                      className="h-3.5 w-3.5 accent-[#FF4D2E]"
-                    />
-                    Exposed Non-Prod
-                  </label>
+                    <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#0A1628]">
+                      <input
+                        type="checkbox"
+                        checked={exposedOnly}
+                        onChange={(e) => setExposedOnly(e.target.checked)}
+                        className="h-4 w-4 accent-[#FF4D2E]"
+                      />
+                      Exposed Non-Prod
+                    </label>
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-3 font-mono text-xs text-[#3B4C66]">
-                  <span>Min Confidence:</span>
+                  <span className="shrink-0">Min Confidence:</span>
                   <input
                     type="range"
                     min={0}
@@ -219,9 +221,9 @@ function AssetsWorkspaceInner() {
                     value={minConf}
                     onChange={(e) => setMinConf(Number(e.target.value))}
                     aria-label="Minimum attribution confidence percentage"
-                    className="w-28 accent-[#0038A8]"
+                    className="flex-1 accent-[#0038A8] sm:w-28 sm:flex-none"
                   />
-                  <span className="w-9 font-semibold text-[#0038A8] tabular-nums">{minConf}%</span>
+                  <span className="w-9 text-right font-semibold text-[#0038A8] tabular-nums">{minConf}%</span>
                 </div>
               </div>
             </div>
@@ -271,23 +273,23 @@ function AssetsWorkspaceInner() {
                   const isOpen = expandedId === asset.id;
                   const daysExpiry = asset.tls_metadata_json?.days_to_expiry;
                   return (
-                    <div key={asset.id} className="ui-row-interactive -mx-4 rounded-xl px-4 py-3.5">
-                      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                    <div key={asset.id} className="ui-row-interactive rounded-xl px-1 py-4 sm:-mx-4 sm:px-4 sm:py-3.5">
+                      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                         <button
                           type="button"
                           aria-expanded={isOpen}
                           onClick={() => setExpandedId(isOpen ? null : asset.id)}
-                          className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                          className="flex min-w-0 flex-1 items-start gap-3 text-left md:items-center"
                         >
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[rgba(10,22,40,0.12)] bg-white text-[#0A1628] transition-colors duration-200 hover:border-[#0038A8]">
+                          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[rgba(10,22,40,0.12)] bg-white text-[#0A1628] transition-colors duration-200 hover:border-[#0038A8] md:mt-0">
                             {isOpen ? <Minus className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
                           </span>
 
                           <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                               <span
                                 title={asset.hostname}
-                                className="truncate font-display text-[15px] font-semibold text-[#0A1628]"
+                                className="break-all font-display text-[15px] font-semibold text-[#0A1628] sm:break-words"
                               >
                                 {asset.hostname}
                               </span>
@@ -318,8 +320,8 @@ function AssetsWorkspaceInner() {
                           </div>
                         </button>
 
-                        <div className="flex shrink-0 flex-wrap items-center gap-3 pl-0 sm:gap-4 sm:pl-11 lg:pl-0">
-                          <div className="text-right font-mono text-xs tabular-nums">
+                        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[rgba(10,22,40,0.06)] pt-2.5 md:justify-end md:gap-4 md:border-t-0 md:pt-0">
+                          <div className="font-mono text-xs tabular-nums md:text-right">
                             <span className="text-[#3B4C66]">ATTR </span>
                             <strong className="text-[#0038A8]">
                               {formatPercent(asset.attribution_confidence, { isRatio: true, decimals: 0 })}
@@ -334,6 +336,8 @@ function AssetsWorkspaceInner() {
                                 subtitle: `${asset.environment} · ${asset.asset_type}`,
                                 badge: asset.is_shadow ? "SHADOW ASSET" : "KNOWN CMDB",
                                 badgeTone: asset.is_shadow ? "coral" : "cobalt",
+                                findingType: "SHADOW_ASSET",
+                                findingId: asset.id,
                                 summary: formatText(asset.evidence_json?.summary, ""),
                                 severity: asset.is_exposed_non_prod
                                   ? "High (Exposed Non-Prod)"
@@ -391,7 +395,7 @@ function AssetsWorkspaceInner() {
                                 },
                               })
                             }
-                            className="inline-flex h-9 items-center rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-3.5 text-xs font-medium text-[#0A1628] transition-all duration-200 hover:border-[#0038A8] hover:text-[#0038A8]"
+                            className="inline-flex min-h-[40px] items-center rounded-full border border-[rgba(10,22,40,0.14)] bg-white px-4 text-xs font-medium text-[#0A1628] transition-all duration-200 hover:border-[#0038A8] hover:text-[#0038A8] md:h-9 md:min-h-0 md:px-3.5"
                           >
                             Evidence
                           </button>
@@ -399,7 +403,7 @@ function AssetsWorkspaceInner() {
                       </div>
 
                       {isOpen && (
-                        <div className="mt-4 grid grid-cols-1 gap-4 pl-11 lg:grid-cols-3">
+                        <div className="mt-4 grid grid-cols-1 gap-4 pl-0 md:pl-11 lg:grid-cols-3">
                           <div className="space-y-2 rounded-xl border border-[rgba(10,22,40,0.08)] bg-[#F7F9FC] p-4 font-mono text-xs">
                             <p className="text-[10px] font-semibold uppercase tracking-wider text-[#0038A8]">
                               Infrastructure &amp; TLS Metadata

@@ -60,6 +60,15 @@ class Organization(Base):
     drift_events: Mapped[List["DriftEvent"]] = relationship(
         "DriftEvent", back_populates="organization", cascade="all, delete-orphan"
     )
+    threat_intel_leads: Mapped[List["ThreatIntelLead"]] = relationship(
+        "ThreatIntelLead", back_populates="organization", cascade="all, delete-orphan"
+    )
+    oss_components: Mapped[List["OSSComponent"]] = relationship(
+        "OSSComponent", back_populates="organization", cascade="all, delete-orphan"
+    )
+    remediation_tickets: Mapped[List["RemediationTicket"]] = relationship(
+        "RemediationTicket", back_populates="organization", cascade="all, delete-orphan"
+    )
 
     def __repr__(self) -> str:
         return f"<Organization id={self.id} name={self.name!r}>"

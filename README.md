@@ -81,18 +81,24 @@ Every phase is documented in plain, human-readable English:
 - **[PHASE_3_TECH_AND_CVE_GUIDE.md](docs/PHASE_3_TECH_AND_CVE_GUIDE.md)** — Technology fingerprinting, CPE 2.3, CVSS/EPSS/KEV enrichment & Two-Stage AI Judge.
 - **[PHASE_4_GRAPH_RISK_DRIFT_GUIDE.md](docs/PHASE_4_GRAPH_RISK_DRIFT_GUIDE.md)** — 3rd/4th-party Magecart defense, NetworkX Breach Simulator, worked B-RISC formula & Drift Engine.
 - **[PHASE_5_UI_UX_DESIGN_GUIDE.md](docs/PHASE_5_UI_UX_DESIGN_GUIDE.md)** — Swiss-Editorial design system, route-to-API map & frontend walkthrough.
+- **[PHASE_7_THREAT_INTEL_AND_VENDOR_ADVISORIES.md](docs/PHASE_7_THREAT_INTEL_AND_VENDOR_ADVISORIES.md)** — Lawful dark-web/leak leads, IOC reputation, vendor advisories & OSS license risk tracking (Workstreams D, E, F).
+- **[PHASE_8_BENCHMARK_AND_OPERATIONS.md](docs/PHASE_8_BENCHMARK_AND_OPERATIONS.md)** — Controlled AI-vs-Baseline benchmarks, SLA remediation tickets, SIEM CEF/JSON & Jira/ServiceNow webhooks, and RBAC audit trail (Workstreams G & H).
+- **[PHASE_9_MOBILE_RESPONSIVENESS_GUIDE.md](docs/PHASE_9_MOBILE_RESPONSIVENESS_GUIDE.md)** — Mobile (`360px`–`430px`), tablet (`768px`–`1024px`), and desktop responsive breakpoint system, mobile slide-over nav drawer, and Chrome DevTools verification steps.
 
 ---
 
 ## Running Tests Locally
 
 ```powershell
-# Backend unit + integration suite (36 tests)
+# Backend unit + integration suite (42 tests)
 cd backend
 .\.venv\Scripts\python.exe -m pytest -v
 
-# End-to-end 14-point API & funnel smoke check
+# Reproducible AI-vs-Baseline controlled evaluation benchmark
 cd ..
+backend\.venv\Scripts\python.exe scripts\run_benchmark.py
+
+# End-to-end 14-point API & funnel smoke check
 backend\.venv\Scripts\python.exe scripts\verify_e2e.py --in-process
 
 # Frontend TypeScript & production build check

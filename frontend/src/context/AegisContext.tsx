@@ -1,8 +1,16 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { aegisApi, AU_BANK_DEMO_ORG } from "@/lib/api";
-import type { Organization, PrioritizedRiskItem, ScanMode, ScanRecord } from "@/types/aegis";
+import { aegisApi, AU_BANK_DEMO_ORG, setApiActorRole } from "@/lib/api";
+import type {
+  AegisRole,
+  FindingType,
+  Organization,
+  OwnerTeam,
+  PrioritizedRiskItem,
+  ScanMode,
+  ScanRecord,
+} from "@/types/aegis";
 
 export type ProvenanceKind = "model_prediction" | "deterministic_rule" | "manual_supplied";
 
@@ -24,6 +32,9 @@ export interface EvidenceDrawerPayload {
   subtitle?: string;
   badge?: string;
   badgeTone?: "cobalt" | "coral" | "neutral";
+  findingType?: FindingType;
+  findingId?: string;
+  ownerTeam?: OwnerTeam;
   summary?: string;
   severity?: string;
   priority?: string;
@@ -60,6 +71,8 @@ interface AegisContextValue {
   latestScan: ScanRecord | null;
   scanMode: ScanMode;
   setScanMode: (mode: ScanMode) => void;
+  actorRole: AegisRole;
+  setActorRole: (role: AegisRole) => void;
   isScanning: boolean;
   refreshToken: number;
   triggerScan: (opts?: { mode?: ScanMode; snapshotVariant?: string | null }) => Promise<void>;
@@ -77,6 +90,7 @@ const AegisContext = createContext<AegisContextValue | null>(null);
 
 const STORAGE_ORG_KEY = "aegisgraph_selected_org_id";
 const STORAGE_MODE_KEY = "aegisgraph_scan_mode";
+const STORAGE_ROLE_KEY = "aegisgraph_actor_role";
 
 function readSessionValue(key: string): string | null {
   if (typeof window === "undefined") return null;
@@ -104,6 +118,7 @@ export function AegisProvider({ children }: { children: React.ReactNode }) {
   const [selectedOrgId, setSelectedOrgId] = useState<string | null>(null);
   const [scans, setScans] = useState<ScanRecord[]>([]);
   const [scanMode, setScanModeState] = useState<ScanMode>("snapshot_replay");
+  const [actorRole, setActorRoleState] = useState<AegisRole>("SECURITY_ADMIN");
   const [isScanning, setIsScanning] = useState(false);
   const [refreshToken, setRefreshToken] = useState(0);
   const [evidenceDrawer, setEvidenceDrawer] = useState<EvidenceDrawerPayload | null>(null);
@@ -112,6 +127,12 @@ export function AegisProvider({ children }: { children: React.ReactNode }) {
   const setScanMode = useCallback((mode: ScanMode) => {
     setScanModeState(mode);
     writeSessionValue(STORAGE_MODE_KEY, mode);
+  }, []);
+
+  const setActorRole = useCallback((role: AegisRole) => {
+    setApiActorRole(role);
+    setActorRoleState(role);
+    writeSessionValue(STORAGE_ROLE_KEY, role);
   }, []);
 
   const notify = useCallback((text: string, tone: "cobalt" | "coral" = "cobalt") => {
@@ -162,6 +183,15 @@ export function AegisProvider({ children }: { children: React.ReactNode }) {
     const storedMode = readSessionValue(STORAGE_MODE_KEY);
     if (storedMode === "live_passive" || storedMode === "snapshot_replay") {
       setScanModeState(storedMode);
+    }
+    const storedRole = readSessionValue(STORAGE_ROLE_KEY);
+    if (
+      storedRole === "SECURITY_ADMIN" ||
+      storedRole === "SOC_ANALYST" ||
+      storedRole === "CISO_VIEWER"
+    ) {
+      setApiActorRole(storedRole);
+      setActorRoleState(storedRole);
     }
     void fetchOrgsAndScans();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -324,6 +354,8 @@ export function AegisProvider({ children }: { children: React.ReactNode }) {
         latestScan,
         scanMode,
         setScanMode,
+        actorRole,
+        setActorRole,
         isScanning,
         refreshToken,
         triggerScan,
